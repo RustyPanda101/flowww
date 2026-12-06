@@ -1,0 +1,21 @@
+{
+  "run_name": "iters_c2_residual_crops",
+  "stages": [
+    {
+      "name": "environment",
+      "status": "ok",
+      "seconds": 0.688295841217041
+    },
+    {
+      "name": "dataset",
+      "status": "ok",
+      "seconds": 2.034128427505493
+    },
+    {
+      "name": "score",
+      "status": "ok",
+      "seconds": 31.39283061027527
+    }
+  ],
+  "notes": []
+}

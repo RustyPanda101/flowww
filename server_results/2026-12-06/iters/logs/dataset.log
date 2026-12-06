@@ -1,0 +1,2 @@
+Found 22,872 triplets in /home/flowww_run/data/FlyingChairs_release/data
+{"samples": 22872, "train": 22232, "val": 640, "file_sizes": {"images": {"589839": 45744}, "flow": {"1572876": 22872}}, "warp_error": {"warped": 0.03190789109794423, "unwarped": 0.09212579461745918, "wrong_direction": 0.11397582292556763}}

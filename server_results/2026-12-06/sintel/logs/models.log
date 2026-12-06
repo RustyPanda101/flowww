@@ -1,0 +1,4 @@
+c1_crops -> /home/flowww_run/runs/c1_crops/best.pt
+e5_corr_pyramid -> /home/flowww_run/runs/e5_corr_pyramid/best.pt
+r1_residual -> /home/flowww_run/runs/r1_residual/best.pt
+c2_residual_crops -> /home/flowww_run/runs/c2_residual_crops/best.pt

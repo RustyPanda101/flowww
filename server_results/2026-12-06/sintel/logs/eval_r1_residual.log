@@ -1,0 +1,7 @@
+r1_residual: /home/flowww_run/runs/r1_residual/best.pt (epoch 57, Chairs val EPE 1.0115761682391167), 6 iterations
+  clean native      EPE 5.281 (zero flow 13.496)
+  clean train_scale EPE 3.342 (zero flow 13.496)
+  clean square256   EPE 3.416 (zero flow 13.496)
+  final native      EPE 6.054 (zero flow 13.496)
+  final train_scale EPE 4.431 (zero flow 13.496)
+  final square256   EPE 4.500 (zero flow 13.496)

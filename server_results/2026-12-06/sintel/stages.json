@@ -1,0 +1,43 @@
+{
+  "run_name": "sintel",
+  "stages": [
+    {
+      "name": "environment",
+      "status": "ok",
+      "seconds": 1.8855061531066895
+    },
+    {
+      "name": "models",
+      "status": "ok",
+      "seconds": 0.01131749153137207
+    },
+    {
+      "name": "dataset",
+      "status": "ok",
+      "seconds": 1.7238054275512695
+    },
+    {
+      "name": "eval_c1_crops",
+      "status": "ok",
+      "seconds": 172.71264481544495
+    },
+    {
+      "name": "eval_e5_corr_pyramid",
+      "status": "ok",
+      "seconds": 171.98330640792847
+    },
+    {
+      "name": "eval_r1_residual",
+      "status": "ok",
+      "seconds": 174.5634729862213
+    },
+    {
+      "name": "eval_c2_residual_crops",
+      "status": "ok",
+      "seconds": 174.18831586837769
+    }
+  ],
+  "notes": [
+    "The previous session stopped during 'eval_r1_residual' without an error. The kernel was restarted or killed (often out of system RAM)."
+  ]
+}

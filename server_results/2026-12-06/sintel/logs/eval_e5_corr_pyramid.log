@@ -1,0 +1,7 @@
+e5_corr_pyramid: /home/flowww_run/runs/e5_corr_pyramid/best.pt (epoch 59, Chairs val EPE 1.3794737249612807), 6 iterations
+  clean native      EPE 5.256 (zero flow 13.496)
+  clean train_scale EPE 3.690 (zero flow 13.496)
+  clean square256   EPE 3.911 (zero flow 13.496)
+  final native      EPE 6.287 (zero flow 13.496)
+  final train_scale EPE 4.800 (zero flow 13.496)
+  final square256   EPE 5.029 (zero flow 13.496)

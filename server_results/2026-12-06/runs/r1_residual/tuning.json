@@ -1,0 +1,36 @@
+{
+  "key": {
+    "gpu": "NVIDIA H200",
+    "max_batch": 64,
+    "resolution": 256,
+    "base_ch": 96,
+    "residual_flow": true,
+    "corr_levels": 3,
+    "n_iters": 6,
+    "seq_weight": 1.0,
+    "batches": [
+      48
+    ]
+  },
+  "total_gb": 150.111977472,
+  "trials": [
+    {
+      "batch_size": 48,
+      "channels_last": false,
+      "img_per_s": 184.03605056440918,
+      "peak_gb": 22.735224832
+    },
+    {
+      "batch_size": 48,
+      "channels_last": true,
+      "img_per_s": 251.8699322096266,
+      "peak_gb": 22.252879872
+    }
+  ],
+  "chosen": {
+    "batch_size": 48,
+    "channels_last": true,
+    "img_per_s": 251.8699322096266,
+    "peak_gb": 22.252879872
+  }
+}

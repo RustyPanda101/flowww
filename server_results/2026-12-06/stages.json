@@ -1,0 +1,41 @@
+{
+  "run_name": "c2_residual_crops",
+  "stages": [
+    {
+      "name": "environment",
+      "status": "ok",
+      "seconds": 1.8628268241882324
+    },
+    {
+      "name": "dataset",
+      "status": "ok",
+      "seconds": 1.8079640865325928
+    },
+    {
+      "name": "reference",
+      "status": "ok",
+      "seconds": 22.741772174835205
+    },
+    {
+      "name": "tune",
+      "status": "ok",
+      "seconds": 0.003062009811401367
+    },
+    {
+      "name": "train",
+      "status": "ok",
+      "seconds": 10680.682753801346
+    },
+    {
+      "name": "evaluate",
+      "status": "ok",
+      "seconds": 31.7968270778656
+    },
+    {
+      "name": "compare",
+      "status": "ok",
+      "seconds": 11.160870790481567
+    }
+  ],
+  "notes": []
+}

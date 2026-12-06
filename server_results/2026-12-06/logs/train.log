@@ -1,0 +1,704 @@
+Device cuda | AMP True | out /home/flowww_run/runs/c2_residual_crops
+Found 22,872 triplets in /home/flowww_run/data/FlyingChairs_release/data
+Train 22,232 | Val 640  (official split)
+Parameters: 4.46M
+Continuing /home/flowww_run/runs/c2_residual_crops/last.pt: 15/60 epochs already done, best EPE 2.5643
+  epoch 16/60 step 32/463 loss 5.616 epe 3.657 51 img/s lr 3.4e-04
+  epoch 16/60 step 93/463 loss 5.393 epe 3.483 73 img/s lr 3.4e-04
+  epoch 16/60 step 154/463 loss 5.472 epe 3.529 81 img/s lr 3.4e-04
+  epoch 16/60 step 215/463 loss 5.353 epe 3.441 85 img/s lr 3.4e-04
+  epoch 16/60 step 276/463 loss 5.347 epe 3.434 87 img/s lr 3.4e-04
+  epoch 16/60 step 337/463 loss 5.337 epe 3.431 89 img/s lr 3.4e-04
+  epoch 16/60 step 398/463 loss 5.333 epe 3.427 90 img/s lr 3.4e-04
+  epoch 16/60 step 459/463 loss 5.340 epe 3.433 91 img/s lr 3.4e-04
+  epoch 16/60 step 463/463 loss 5.337 epe 3.430 91 img/s lr 3.4e-04
+Epoch  16 | train loss 5.3365 epe 3.4300 | val loss 1.9131 epe 2.5171 | 91 img/s, data wait 3%
+EPE 2.5171 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7228   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0807   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.4363   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.7948   (15.11% of pixels)
+  |flow|     >32 px : EPE 17.0345   ( 7.97% of pixels)
+  new best 2.5171 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 17/60 step 54/463 loss 5.118 epe 3.261 86 img/s lr 3.4e-04
+  epoch 17/60 step 115/463 loss 5.234 epe 3.357 91 img/s lr 3.4e-04
+  epoch 17/60 step 176/463 loss 5.201 epe 3.325 93 img/s lr 3.3e-04
+  epoch 17/60 step 237/463 loss 5.259 epe 3.364 94 img/s lr 3.3e-04
+  epoch 17/60 step 298/463 loss 5.288 epe 3.385 94 img/s lr 3.3e-04
+  epoch 17/60 step 359/463 loss 5.293 epe 3.390 95 img/s lr 3.3e-04
+  epoch 17/60 step 420/463 loss 5.238 epe 3.354 95 img/s lr 3.3e-04
+  epoch 17/60 step 463/463 loss 5.217 epe 3.339 95 img/s lr 3.3e-04
+Epoch  17 | train loss 5.2174 epe 3.3386 | val loss 1.8843 epe 2.5186 | 95 img/s, data wait 1%
+EPE 2.5186 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7558   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.1087   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.4480   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.6337   (15.11% of pixels)
+  |flow|     >32 px : EPE 17.0979   ( 7.97% of pixels)
+  epoch 18/60 step 53/463 loss 5.020 epe 3.197 84 img/s lr 3.3e-04
+  epoch 18/60 step 114/463 loss 4.974 epe 3.157 90 img/s lr 3.3e-04
+  epoch 18/60 step 175/463 loss 5.046 epe 3.204 92 img/s lr 3.3e-04
+  epoch 18/60 step 235/463 loss 5.042 epe 3.205 93 img/s lr 3.3e-04
+  epoch 18/60 step 296/463 loss 5.084 epe 3.234 94 img/s lr 3.3e-04
+  epoch 18/60 step 357/463 loss 5.083 epe 3.239 94 img/s lr 3.3e-04
+  epoch 18/60 step 418/463 loss 5.101 epe 3.255 95 img/s lr 3.3e-04
+  epoch 18/60 step 463/463 loss 5.086 epe 3.246 95 img/s lr 3.2e-04
+Epoch  18 | train loss 5.0861 epe 3.2464 | val loss 1.7347 epe 2.3190 | 95 img/s, data wait 2%
+EPE 2.3190 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7239   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0522   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.3615   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.4493   (15.11% of pixels)
+  |flow|     >32 px : EPE 15.4201   ( 7.97% of pixels)
+  new best 2.3190 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 19/60 step 53/463 loss 4.975 epe 3.169 85 img/s lr 3.2e-04
+  epoch 19/60 step 114/463 loss 5.009 epe 3.191 90 img/s lr 3.2e-04
+  epoch 19/60 step 175/463 loss 5.007 epe 3.189 92 img/s lr 3.2e-04
+  epoch 19/60 step 236/463 loss 5.036 epe 3.209 93 img/s lr 3.2e-04
+  epoch 19/60 step 297/463 loss 5.049 epe 3.220 94 img/s lr 3.2e-04
+  epoch 19/60 step 358/463 loss 5.062 epe 3.230 94 img/s lr 3.2e-04
+  epoch 19/60 step 419/463 loss 5.046 epe 3.216 95 img/s lr 3.2e-04
+  epoch 19/60 step 463/463 loss 5.033 epe 3.207 95 img/s lr 3.2e-04
+Epoch  19 | train loss 5.0335 epe 3.2065 | val loss 1.8768 epe 2.4753 | 95 img/s, data wait 2%
+EPE 2.4753 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.8388   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.1577   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.4772   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.5737   (15.11% of pixels)
+  |flow|     >32 px : EPE 16.0514   ( 7.97% of pixels)
+  epoch 20/60 step 53/463 loss 4.927 epe 3.161 84 img/s lr 3.2e-04
+  epoch 20/60 step 114/463 loss 5.060 epe 3.231 90 img/s lr 3.2e-04
+  epoch 20/60 step 175/463 loss 5.009 epe 3.193 92 img/s lr 3.1e-04
+  epoch 20/60 step 236/463 loss 4.998 epe 3.189 93 img/s lr 3.1e-04
+  epoch 20/60 step 297/463 loss 4.986 epe 3.184 94 img/s lr 3.1e-04
+  epoch 20/60 step 358/463 loss 5.000 epe 3.191 94 img/s lr 3.1e-04
+  epoch 20/60 step 419/463 loss 4.968 epe 3.167 95 img/s lr 3.1e-04
+  epoch 20/60 step 463/463 loss 4.957 epe 3.158 95 img/s lr 3.1e-04
+Epoch  20 | train loss 4.9571 epe 3.1581 | val loss 1.8884 epe 2.5062 | 95 img/s, data wait 2%
+EPE 2.5062 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6626   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9912   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.3455   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.5344   (15.11% of pixels)
+  |flow|     >32 px : EPE 18.0969   ( 7.97% of pixels)
+  epoch 21/60 step 56/463 loss 4.850 epe 3.071 89 img/s lr 3.1e-04
+  epoch 21/60 step 117/463 loss 4.847 epe 3.073 92 img/s lr 3.1e-04
+  epoch 21/60 step 178/463 loss 4.917 epe 3.120 94 img/s lr 3.1e-04
+  epoch 21/60 step 239/463 loss 4.917 epe 3.119 94 img/s lr 3.1e-04
+  epoch 21/60 step 300/463 loss 4.940 epe 3.139 95 img/s lr 3.0e-04
+  epoch 21/60 step 361/463 loss 4.918 epe 3.126 95 img/s lr 3.0e-04
+  epoch 21/60 step 422/463 loss 4.927 epe 3.133 95 img/s lr 3.0e-04
+  epoch 21/60 step 463/463 loss 4.913 epe 3.122 95 img/s lr 3.0e-04
+Epoch  21 | train loss 4.9130 epe 3.1222 | val loss 1.8468 epe 2.4345 | 95 img/s, data wait 1%
+EPE 2.4345 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7247   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.1271   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.4032   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.5159   (15.11% of pixels)
+  |flow|     >32 px : EPE 16.5034   ( 7.97% of pixels)
+  epoch 22/60 step 54/463 loss 4.875 epe 3.107 86 img/s lr 3.0e-04
+  epoch 22/60 step 115/463 loss 4.878 epe 3.100 91 img/s lr 3.0e-04
+  epoch 22/60 step 176/463 loss 4.865 epe 3.087 93 img/s lr 3.0e-04
+  epoch 22/60 step 237/463 loss 4.855 epe 3.079 94 img/s lr 3.0e-04
+  epoch 22/60 step 298/463 loss 4.852 epe 3.076 94 img/s lr 3.0e-04
+  epoch 22/60 step 359/463 loss 4.845 epe 3.070 95 img/s lr 3.0e-04
+  epoch 22/60 step 420/463 loss 4.828 epe 3.057 95 img/s lr 2.9e-04
+  epoch 22/60 step 463/463 loss 4.816 epe 3.046 95 img/s lr 2.9e-04
+Epoch  22 | train loss 4.8155 epe 3.0463 | val loss 1.6123 epe 2.1585 | 95 img/s, data wait 1%
+EPE 2.1585 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6719   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0145   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2436   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.2309   (15.11% of pixels)
+  |flow|     >32 px : EPE 14.4412   ( 7.97% of pixels)
+  new best 2.1585 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 23/60 step 55/463 loss 4.852 epe 3.086 87 img/s lr 2.9e-04
+  epoch 23/60 step 116/463 loss 4.847 epe 3.084 92 img/s lr 2.9e-04
+  epoch 23/60 step 177/463 loss 4.848 epe 3.080 93 img/s lr 2.9e-04
+  epoch 23/60 step 238/463 loss 4.822 epe 3.056 94 img/s lr 2.9e-04
+  epoch 23/60 step 299/463 loss 4.820 epe 3.050 94 img/s lr 2.9e-04
+  epoch 23/60 step 360/463 loss 4.840 epe 3.061 95 img/s lr 2.9e-04
+  epoch 23/60 step 421/463 loss 4.788 epe 3.028 95 img/s lr 2.9e-04
+  epoch 23/60 step 463/463 loss 4.774 epe 3.019 95 img/s lr 2.8e-04
+Epoch  23 | train loss 4.7735 epe 3.0188 | val loss 1.6738 epe 2.2510 | 95 img/s, data wait 1%
+EPE 2.2510 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7402   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0451   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.3504   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.3962   (15.11% of pixels)
+  |flow|     >32 px : EPE 14.6151   ( 7.97% of pixels)
+  epoch 24/60 step 53/463 loss 4.701 epe 2.986 85 img/s lr 2.8e-04
+  epoch 24/60 step 114/463 loss 4.725 epe 3.003 90 img/s lr 2.8e-04
+  epoch 24/60 step 175/463 loss 4.712 epe 2.992 92 img/s lr 2.8e-04
+  epoch 24/60 step 236/463 loss 4.701 epe 2.982 93 img/s lr 2.8e-04
+  epoch 24/60 step 297/463 loss 4.656 epe 2.948 94 img/s lr 2.8e-04
+  epoch 24/60 step 358/463 loss 4.640 epe 2.936 94 img/s lr 2.8e-04
+  epoch 24/60 step 419/463 loss 4.658 epe 2.948 95 img/s lr 2.8e-04
+  epoch 24/60 step 463/463 loss 4.668 epe 2.953 95 img/s lr 2.8e-04
+Epoch  24 | train loss 4.6677 epe 2.9527 | val loss 1.7082 epe 2.2749 | 95 img/s, data wait 2%
+EPE 2.2749 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7297   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0844   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.3449   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.3857   (15.11% of pixels)
+  |flow|     >32 px : EPE 14.9305   ( 7.97% of pixels)
+  epoch 25/60 step 56/463 loss 4.429 epe 2.780 89 img/s lr 2.7e-04
+  epoch 25/60 step 117/463 loss 4.517 epe 2.849 93 img/s lr 2.7e-04
+  epoch 25/60 step 178/463 loss 4.582 epe 2.888 94 img/s lr 2.7e-04
+  epoch 25/60 step 239/463 loss 4.577 epe 2.879 95 img/s lr 2.7e-04
+  epoch 25/60 step 300/463 loss 4.599 epe 2.898 95 img/s lr 2.7e-04
+  epoch 25/60 step 361/463 loss 4.624 epe 2.915 95 img/s lr 2.7e-04
+  epoch 25/60 step 422/463 loss 4.635 epe 2.925 95 img/s lr 2.7e-04
+  epoch 25/60 step 463/463 loss 4.628 epe 2.920 96 img/s lr 2.7e-04
+Epoch  25 | train loss 4.6282 epe 2.9201 | val loss 1.5863 epe 2.1194 | 95 img/s, data wait 1%
+EPE 2.1194 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6977   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0481   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2539   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.1845   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.8099   ( 7.97% of pixels)
+  new best 2.1194 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 26/60 step 53/463 loss 4.385 epe 2.746 85 img/s lr 2.7e-04
+  epoch 26/60 step 114/463 loss 4.523 epe 2.835 91 img/s lr 2.6e-04
+  epoch 26/60 step 175/463 loss 4.555 epe 2.862 92 img/s lr 2.6e-04
+  epoch 26/60 step 236/463 loss 4.570 epe 2.876 93 img/s lr 2.6e-04
+  epoch 26/60 step 297/463 loss 4.582 epe 2.881 94 img/s lr 2.6e-04
+  epoch 26/60 step 358/463 loss 4.588 epe 2.889 94 img/s lr 2.6e-04
+  epoch 26/60 step 419/463 loss 4.576 epe 2.881 95 img/s lr 2.6e-04
+  epoch 26/60 step 463/463 loss 4.568 epe 2.873 95 img/s lr 2.6e-04
+Epoch  26 | train loss 4.5677 epe 2.8733 | val loss 1.5611 epe 2.0845 | 95 img/s, data wait 2%
+EPE 2.0845 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.7033   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0693   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2705   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.1955   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.2434   ( 7.97% of pixels)
+  new best 2.0845 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 27/60 step 55/463 loss 4.421 epe 2.774 87 img/s lr 2.6e-04
+  epoch 27/60 step 116/463 loss 4.544 epe 2.856 92 img/s lr 2.5e-04
+  epoch 27/60 step 177/463 loss 4.544 epe 2.865 93 img/s lr 2.5e-04
+  epoch 27/60 step 238/463 loss 4.567 epe 2.878 94 img/s lr 2.5e-04
+  epoch 27/60 step 299/463 loss 4.570 epe 2.877 94 img/s lr 2.5e-04
+  epoch 27/60 step 359/463 loss 4.545 epe 2.858 95 img/s lr 2.5e-04
+  epoch 27/60 step 420/463 loss 4.531 epe 2.849 95 img/s lr 2.5e-04
+  epoch 27/60 step 463/463 loss 4.514 epe 2.835 95 img/s lr 2.5e-04
+Epoch  27 | train loss 4.5143 epe 2.8353 | val loss 1.5717 epe 2.1085 | 95 img/s, data wait 1%
+EPE 2.1085 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6509   (43.99% of pixels)
+  |flow|     4-8 px : EPE  1.0270   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2449   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.1950   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.9720   ( 7.97% of pixels)
+  epoch 28/60 step 54/463 loss 4.469 epe 2.810 85 img/s lr 2.5e-04
+  epoch 28/60 step 115/463 loss 4.440 epe 2.794 91 img/s lr 2.4e-04
+  epoch 28/60 step 176/463 loss 4.430 epe 2.786 93 img/s lr 2.4e-04
+  epoch 28/60 step 237/463 loss 4.397 epe 2.763 94 img/s lr 2.4e-04
+  epoch 28/60 step 298/463 loss 4.412 epe 2.766 94 img/s lr 2.4e-04
+  epoch 28/60 step 359/463 loss 4.441 epe 2.786 94 img/s lr 2.4e-04
+  epoch 28/60 step 420/463 loss 4.431 epe 2.779 95 img/s lr 2.4e-04
+  epoch 28/60 step 463/463 loss 4.430 epe 2.780 95 img/s lr 2.4e-04
+Epoch  28 | train loss 4.4297 epe 2.7797 | val loss 1.5506 epe 2.0708 | 95 img/s, data wait 2%
+EPE 2.0708 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6501   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9781   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2119   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.1397   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.7746   ( 7.97% of pixels)
+  new best 2.0708 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 29/60 step 54/463 loss 4.328 epe 2.709 86 img/s lr 2.4e-04
+  epoch 29/60 step 115/463 loss 4.340 epe 2.713 91 img/s lr 2.3e-04
+  epoch 29/60 step 176/463 loss 4.366 epe 2.730 93 img/s lr 2.3e-04
+  epoch 29/60 step 237/463 loss 4.349 epe 2.723 94 img/s lr 2.3e-04
+  epoch 29/60 step 298/463 loss 4.386 epe 2.750 94 img/s lr 2.3e-04
+  epoch 29/60 step 359/463 loss 4.404 epe 2.760 95 img/s lr 2.3e-04
+  epoch 29/60 step 420/463 loss 4.413 epe 2.767 95 img/s lr 2.3e-04
+  epoch 29/60 step 463/463 loss 4.411 epe 2.767 95 img/s lr 2.3e-04
+Epoch  29 | train loss 4.4109 epe 2.7667 | val loss 1.5564 epe 2.0712 | 95 img/s, data wait 1%
+EPE 2.0712 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6359   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9307   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.2045   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.2148   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.8227   ( 7.97% of pixels)
+  epoch 30/60 step 56/463 loss 4.485 epe 2.804 88 img/s lr 2.2e-04
+  epoch 30/60 step 117/463 loss 4.494 epe 2.815 92 img/s lr 2.2e-04
+  epoch 30/60 step 178/463 loss 4.409 epe 2.761 94 img/s lr 2.2e-04
+  epoch 30/60 step 239/463 loss 4.365 epe 2.728 94 img/s lr 2.2e-04
+  epoch 30/60 step 300/463 loss 4.391 epe 2.746 95 img/s lr 2.2e-04
+  epoch 30/60 step 361/463 loss 4.378 epe 2.741 95 img/s lr 2.2e-04
+  epoch 30/60 step 422/463 loss 4.349 epe 2.721 95 img/s lr 2.2e-04
+  epoch 30/60 step 463/463 loss 4.331 epe 2.712 95 img/s lr 2.2e-04
+Epoch  30 | train loss 4.3312 epe 2.7124 | val loss 1.4654 epe 1.9699 | 95 img/s, data wait 1%
+EPE 1.9699 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5857   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9027   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.1468   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.0452   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.3319   ( 7.97% of pixels)
+  new best 1.9699 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 31/60 step 56/463 loss 4.406 epe 2.774 89 img/s lr 2.1e-04
+  epoch 31/60 step 117/463 loss 4.392 epe 2.752 93 img/s lr 2.1e-04
+  epoch 31/60 step 178/463 loss 4.301 epe 2.686 94 img/s lr 2.1e-04
+  epoch 31/60 step 239/463 loss 4.299 epe 2.681 94 img/s lr 2.1e-04
+  epoch 31/60 step 300/463 loss 4.257 epe 2.652 95 img/s lr 2.1e-04
+  epoch 31/60 step 361/463 loss 4.270 epe 2.663 95 img/s lr 2.1e-04
+  epoch 31/60 step 422/463 loss 4.264 epe 2.659 95 img/s lr 2.1e-04
+  epoch 31/60 step 463/463 loss 4.252 epe 2.653 95 img/s lr 2.1e-04
+Epoch  31 | train loss 4.2522 epe 2.6532 | val loss 1.4713 epe 1.9776 | 95 img/s, data wait 1%
+EPE 1.9776 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5568   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8421   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0802   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9953   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.9456   ( 7.97% of pixels)
+  epoch 32/60 step 54/463 loss 4.284 epe 2.683 86 img/s lr 2.0e-04
+  epoch 32/60 step 115/463 loss 4.380 epe 2.739 91 img/s lr 2.0e-04
+  epoch 32/60 step 176/463 loss 4.328 epe 2.704 93 img/s lr 2.0e-04
+  epoch 32/60 step 237/463 loss 4.273 epe 2.667 94 img/s lr 2.0e-04
+  epoch 32/60 step 298/463 loss 4.283 epe 2.672 94 img/s lr 2.0e-04
+  epoch 32/60 step 359/463 loss 4.287 epe 2.673 95 img/s lr 2.0e-04
+  epoch 32/60 step 420/463 loss 4.269 epe 2.664 95 img/s lr 2.0e-04
+  epoch 32/60 step 463/463 loss 4.271 epe 2.667 95 img/s lr 1.9e-04
+Epoch  32 | train loss 4.2715 epe 2.6671 | val loss 1.4531 epe 1.9428 | 95 img/s, data wait 1%
+EPE 1.9428 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6100   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9031   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.1328   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.0357   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.9055   ( 7.97% of pixels)
+  new best 1.9428 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 33/60 step 54/463 loss 4.144 epe 2.590 86 img/s lr 1.9e-04
+  epoch 33/60 step 115/463 loss 4.099 epe 2.544 91 img/s lr 1.9e-04
+  epoch 33/60 step 176/463 loss 4.224 epe 2.628 93 img/s lr 1.9e-04
+  epoch 33/60 step 237/463 loss 4.251 epe 2.641 94 img/s lr 1.9e-04
+  epoch 33/60 step 298/463 loss 4.242 epe 2.641 94 img/s lr 1.9e-04
+  epoch 33/60 step 359/463 loss 4.219 epe 2.627 95 img/s lr 1.9e-04
+  epoch 33/60 step 420/463 loss 4.200 epe 2.617 95 img/s lr 1.8e-04
+  epoch 33/60 step 463/463 loss 4.202 epe 2.621 95 img/s lr 1.8e-04
+Epoch  33 | train loss 4.2018 epe 2.6205 | val loss 1.4844 epe 1.9910 | 95 img/s, data wait 1%
+EPE 1.9910 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5970   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9049   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.1214   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.0627   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.5533   ( 7.97% of pixels)
+  epoch 34/60 step 55/463 loss 4.187 epe 2.597 88 img/s lr 1.8e-04
+  epoch 34/60 step 116/463 loss 4.167 epe 2.581 92 img/s lr 1.8e-04
+  epoch 34/60 step 177/463 loss 4.191 epe 2.602 94 img/s lr 1.8e-04
+  epoch 34/60 step 238/463 loss 4.220 epe 2.624 94 img/s lr 1.8e-04
+  epoch 34/60 step 299/463 loss 4.225 epe 2.627 95 img/s lr 1.8e-04
+  epoch 34/60 step 360/463 loss 4.182 epe 2.600 95 img/s lr 1.8e-04
+  epoch 34/60 step 421/463 loss 4.157 epe 2.585 95 img/s lr 1.7e-04
+  epoch 34/60 step 463/463 loss 4.165 epe 2.591 95 img/s lr 1.7e-04
+Epoch  34 | train loss 4.1652 epe 2.5915 | val loss 1.5110 epe 2.0175 | 95 img/s, data wait 1%
+EPE 2.0175 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.6250   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9354   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.1260   (17.78% of pixels)
+  |flow|   16-32 px : EPE  2.0671   (15.11% of pixels)
+  |flow|     >32 px : EPE 13.6545   ( 7.97% of pixels)
+  epoch 35/60 step 54/463 loss 4.143 epe 2.573 85 img/s lr 1.7e-04
+  epoch 35/60 step 115/463 loss 4.197 epe 2.615 91 img/s lr 1.7e-04
+  epoch 35/60 step 176/463 loss 4.206 epe 2.618 93 img/s lr 1.7e-04
+  epoch 35/60 step 237/463 loss 4.121 epe 2.563 94 img/s lr 1.7e-04
+  epoch 35/60 step 298/463 loss 4.094 epe 2.544 94 img/s lr 1.7e-04
+  epoch 35/60 step 359/463 loss 4.112 epe 2.555 95 img/s lr 1.6e-04
+  epoch 35/60 step 420/463 loss 4.115 epe 2.556 95 img/s lr 1.6e-04
+  epoch 35/60 step 463/463 loss 4.124 epe 2.563 95 img/s lr 1.6e-04
+Epoch  35 | train loss 4.1242 epe 2.5625 | val loss 1.3893 epe 1.8645 | 95 img/s, data wait 2%
+EPE 1.8645 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5845   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8574   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0716   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9462   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.4566   ( 7.97% of pixels)
+  new best 1.8645 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 36/60 step 56/463 loss 4.055 epe 2.515 89 img/s lr 1.6e-04
+  epoch 36/60 step 117/463 loss 4.038 epe 2.514 93 img/s lr 1.6e-04
+  epoch 36/60 step 178/463 loss 4.098 epe 2.552 94 img/s lr 1.6e-04
+  epoch 36/60 step 239/463 loss 4.137 epe 2.572 95 img/s lr 1.6e-04
+  epoch 36/60 step 300/463 loss 4.126 epe 2.566 95 img/s lr 1.6e-04
+  epoch 36/60 step 361/463 loss 4.126 epe 2.565 95 img/s lr 1.5e-04
+  epoch 36/60 step 422/463 loss 4.110 epe 2.553 95 img/s lr 1.5e-04
+  epoch 36/60 step 463/463 loss 4.123 epe 2.562 96 img/s lr 1.5e-04
+Epoch  36 | train loss 4.1225 epe 2.5621 | val loss 1.4013 epe 1.8817 | 95 img/s, data wait 1%
+EPE 1.8817 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5960   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.9140   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.1108   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9369   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.4326   ( 7.97% of pixels)
+  epoch 37/60 step 56/463 loss 3.890 epe 2.415 89 img/s lr 1.5e-04
+  epoch 37/60 step 117/463 loss 3.997 epe 2.486 92 img/s lr 1.5e-04
+  epoch 37/60 step 178/463 loss 4.015 epe 2.493 94 img/s lr 1.5e-04
+  epoch 37/60 step 239/463 loss 4.030 epe 2.499 94 img/s lr 1.5e-04
+  epoch 37/60 step 300/463 loss 4.074 epe 2.528 95 img/s lr 1.5e-04
+  epoch 37/60 step 361/463 loss 4.065 epe 2.520 95 img/s lr 1.4e-04
+  epoch 37/60 step 422/463 loss 4.066 epe 2.520 95 img/s lr 1.4e-04
+  epoch 37/60 step 463/463 loss 4.054 epe 2.513 95 img/s lr 1.4e-04
+Epoch  37 | train loss 4.0540 epe 2.5127 | val loss 1.3909 epe 1.8686 | 95 img/s, data wait 1%
+EPE 1.8686 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5519   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8390   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0834   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9657   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.6601   ( 7.97% of pixels)
+  epoch 38/60 step 54/463 loss 4.055 epe 2.527 86 img/s lr 1.4e-04
+  epoch 38/60 step 115/463 loss 4.037 epe 2.504 91 img/s lr 1.4e-04
+  epoch 38/60 step 176/463 loss 3.984 epe 2.467 93 img/s lr 1.4e-04
+  epoch 38/60 step 237/463 loss 3.988 epe 2.472 94 img/s lr 1.4e-04
+  epoch 38/60 step 298/463 loss 3.990 epe 2.474 94 img/s lr 1.3e-04
+  epoch 38/60 step 359/463 loss 4.005 epe 2.482 95 img/s lr 1.3e-04
+  epoch 38/60 step 420/463 loss 3.989 epe 2.471 95 img/s lr 1.3e-04
+  epoch 38/60 step 463/463 loss 3.981 epe 2.464 95 img/s lr 1.3e-04
+Epoch  38 | train loss 3.9814 epe 2.4643 | val loss 1.3693 epe 1.8426 | 95 img/s, data wait 1%
+EPE 1.8426 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5623   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8602   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0491   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.8620   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.5096   ( 7.97% of pixels)
+  new best 1.8426 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 39/60 step 56/463 loss 4.053 epe 2.498 90 img/s lr 1.3e-04
+  epoch 39/60 step 117/463 loss 3.955 epe 2.446 93 img/s lr 1.3e-04
+  epoch 39/60 step 178/463 loss 3.876 epe 2.394 94 img/s lr 1.3e-04
+  epoch 39/60 step 239/463 loss 3.901 epe 2.410 95 img/s lr 1.3e-04
+  epoch 39/60 step 300/463 loss 3.918 epe 2.420 95 img/s lr 1.2e-04
+  epoch 39/60 step 361/463 loss 3.928 epe 2.427 95 img/s lr 1.2e-04
+  epoch 39/60 step 422/463 loss 3.949 epe 2.440 95 img/s lr 1.2e-04
+  epoch 39/60 step 463/463 loss 3.941 epe 2.436 96 img/s lr 1.2e-04
+Epoch  39 | train loss 3.9415 epe 2.4362 | val loss 1.3771 epe 1.8499 | 95 img/s, data wait 1%
+EPE 1.8499 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5503   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8392   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0494   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9313   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.5748   ( 7.97% of pixels)
+  epoch 40/60 step 56/463 loss 3.934 epe 2.433 88 img/s lr 1.2e-04
+  epoch 40/60 step 117/463 loss 3.948 epe 2.434 92 img/s lr 1.2e-04
+  epoch 40/60 step 178/463 loss 3.936 epe 2.423 94 img/s lr 1.2e-04
+  epoch 40/60 step 239/463 loss 3.889 epe 2.394 94 img/s lr 1.2e-04
+  epoch 40/60 step 300/463 loss 3.908 epe 2.407 95 img/s lr 1.1e-04
+  epoch 40/60 step 361/463 loss 3.907 epe 2.407 95 img/s lr 1.1e-04
+  epoch 40/60 step 422/463 loss 3.915 epe 2.413 95 img/s lr 1.1e-04
+  epoch 40/60 step 463/463 loss 3.922 epe 2.418 95 img/s lr 1.1e-04
+Epoch  40 | train loss 3.9220 epe 2.4182 | val loss 1.3748 epe 1.8491 | 95 img/s, data wait 1%
+EPE 1.8491 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5265   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8315   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0309   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.9217   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.7698   ( 7.97% of pixels)
+  epoch 41/60 step 56/463 loss 3.890 epe 2.385 89 img/s lr 1.1e-04
+  epoch 41/60 step 116/463 loss 3.813 epe 2.347 92 img/s lr 1.1e-04
+  epoch 41/60 step 177/463 loss 3.829 epe 2.358 94 img/s lr 1.1e-04
+  epoch 41/60 step 238/463 loss 3.872 epe 2.386 94 img/s lr 1.1e-04
+  epoch 41/60 step 299/463 loss 3.902 epe 2.408 95 img/s lr 1.0e-04
+  epoch 41/60 step 360/463 loss 3.904 epe 2.405 95 img/s lr 1.0e-04
+  epoch 41/60 step 421/463 loss 3.908 epe 2.408 95 img/s lr 1.0e-04
+  epoch 41/60 step 463/463 loss 3.900 epe 2.402 95 img/s lr 1.0e-04
+Epoch  41 | train loss 3.8997 epe 2.4021 | val loss 1.3473 epe 1.8097 | 95 img/s, data wait 1%
+EPE 1.8097 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5325   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8385   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0353   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.8693   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.3189   ( 7.97% of pixels)
+  new best 1.8097 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 42/60 step 54/463 loss 3.933 epe 2.428 85 img/s lr 1.0e-04
+  epoch 42/60 step 115/463 loss 3.866 epe 2.375 91 img/s lr 9.9e-05
+  epoch 42/60 step 176/463 loss 3.905 epe 2.403 93 img/s lr 9.8e-05
+  epoch 42/60 step 237/463 loss 3.869 epe 2.376 94 img/s lr 9.6e-05
+  epoch 42/60 step 298/463 loss 3.855 epe 2.367 94 img/s lr 9.5e-05
+  epoch 42/60 step 358/463 loss 3.841 epe 2.359 95 img/s lr 9.4e-05
+  epoch 42/60 step 419/463 loss 3.833 epe 2.356 95 img/s lr 9.3e-05
+  epoch 42/60 step 463/463 loss 3.857 epe 2.371 95 img/s lr 9.2e-05
+Epoch  42 | train loss 3.8567 epe 2.3714 | val loss 1.3380 epe 1.7992 | 95 img/s, data wait 1%
+EPE 1.7992 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5263   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8429   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0206   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.8453   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.2928   ( 7.97% of pixels)
+  new best 1.7992 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 43/60 step 57/463 loss 3.775 epe 2.311 91 img/s lr 9.1e-05
+  epoch 43/60 step 118/463 loss 3.820 epe 2.336 93 img/s lr 9.0e-05
+  epoch 43/60 step 179/463 loss 3.845 epe 2.355 94 img/s lr 8.8e-05
+  epoch 43/60 step 240/463 loss 3.843 epe 2.354 95 img/s lr 8.7e-05
+  epoch 43/60 step 301/463 loss 3.812 epe 2.335 95 img/s lr 8.6e-05
+  epoch 43/60 step 362/463 loss 3.795 epe 2.326 95 img/s lr 8.5e-05
+  epoch 43/60 step 423/463 loss 3.816 epe 2.341 96 img/s lr 8.4e-05
+  epoch 43/60 step 463/463 loss 3.802 epe 2.333 96 img/s lr 8.3e-05
+Epoch  43 | train loss 3.8024 epe 2.3335 | val loss 1.3176 epe 1.7726 | 96 img/s, data wait 1%
+EPE 1.7726 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5537   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8311   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0097   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7921   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.9541   ( 7.97% of pixels)
+  new best 1.7726 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 44/60 step 55/463 loss 3.856 epe 2.376 87 img/s lr 8.2e-05
+  epoch 44/60 step 116/463 loss 3.905 epe 2.402 91 img/s lr 8.1e-05
+  epoch 44/60 step 177/463 loss 3.808 epe 2.338 93 img/s lr 7.9e-05
+  epoch 44/60 step 238/463 loss 3.786 epe 2.326 94 img/s lr 7.8e-05
+  epoch 44/60 step 299/463 loss 3.783 epe 2.322 94 img/s lr 7.7e-05
+  epoch 44/60 step 360/463 loss 3.766 epe 2.314 95 img/s lr 7.6e-05
+  epoch 44/60 step 421/463 loss 3.775 epe 2.316 95 img/s lr 7.5e-05
+  epoch 44/60 step 463/463 loss 3.779 epe 2.320 95 img/s lr 7.4e-05
+Epoch  44 | train loss 3.7794 epe 2.3198 | val loss 1.3110 epe 1.7690 | 95 img/s, data wait 1%
+EPE 1.7690 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5405   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8505   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0228   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.8111   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.8795   ( 7.97% of pixels)
+  new best 1.7690 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 45/60 step 54/463 loss 3.758 epe 2.322 86 img/s lr 7.3e-05
+  epoch 45/60 step 115/463 loss 3.772 epe 2.315 91 img/s lr 7.2e-05
+  epoch 45/60 step 176/463 loss 3.794 epe 2.328 93 img/s lr 7.1e-05
+  epoch 45/60 step 237/463 loss 3.774 epe 2.311 94 img/s lr 7.0e-05
+  epoch 45/60 step 298/463 loss 3.751 epe 2.296 94 img/s lr 6.9e-05
+  epoch 45/60 step 359/463 loss 3.753 epe 2.297 94 img/s lr 6.7e-05
+  epoch 45/60 step 420/463 loss 3.742 epe 2.292 95 img/s lr 6.6e-05
+  epoch 45/60 step 463/463 loss 3.758 epe 2.303 95 img/s lr 6.6e-05
+Epoch  45 | train loss 3.7579 epe 2.3030 | val loss 1.3282 epe 1.7894 | 95 img/s, data wait 2%
+EPE 1.7894 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5470   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8546   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0349   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.8112   (15.11% of pixels)
+  |flow|     >32 px : EPE 12.0653   ( 7.97% of pixels)
+  epoch 46/60 step 53/463 loss 3.633 epe 2.210 84 img/s lr 6.5e-05
+  epoch 46/60 step 114/463 loss 3.722 epe 2.276 90 img/s lr 6.4e-05
+  epoch 46/60 step 175/463 loss 3.754 epe 2.303 92 img/s lr 6.3e-05
+  epoch 46/60 step 236/463 loss 3.741 epe 2.287 93 img/s lr 6.2e-05
+  epoch 46/60 step 297/463 loss 3.748 epe 2.289 94 img/s lr 6.0e-05
+  epoch 46/60 step 358/463 loss 3.706 epe 2.262 94 img/s lr 5.9e-05
+  epoch 46/60 step 419/463 loss 3.691 epe 2.252 95 img/s lr 5.8e-05
+  epoch 46/60 step 463/463 loss 3.685 epe 2.250 95 img/s lr 5.8e-05
+Epoch  46 | train loss 3.6847 epe 2.2501 | val loss 1.2883 epe 1.7359 | 95 img/s, data wait 2%
+EPE 1.7359 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5289   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8106   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9898   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7815   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.7347   ( 7.97% of pixels)
+  new best 1.7359 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 47/60 step 56/463 loss 3.754 epe 2.297 89 img/s lr 5.7e-05
+  epoch 47/60 step 117/463 loss 3.749 epe 2.291 93 img/s lr 5.6e-05
+  epoch 47/60 step 178/463 loss 3.761 epe 2.300 94 img/s lr 5.5e-05
+  epoch 47/60 step 239/463 loss 3.697 epe 2.260 94 img/s lr 5.4e-05
+  epoch 47/60 step 300/463 loss 3.685 epe 2.250 95 img/s lr 5.3e-05
+  epoch 47/60 step 361/463 loss 3.685 epe 2.250 95 img/s lr 5.2e-05
+  epoch 47/60 step 422/463 loss 3.676 epe 2.242 95 img/s lr 5.1e-05
+  epoch 47/60 step 463/463 loss 3.679 epe 2.244 95 img/s lr 5.0e-05
+Epoch  47 | train loss 3.6785 epe 2.2444 | val loss 1.2883 epe 1.7377 | 95 img/s, data wait 1%
+EPE 1.7377 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5342   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8191   (15.15% of pixels)
+  |flow|    8-16 px : EPE  1.0054   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7879   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.6648   ( 7.97% of pixels)
+  epoch 48/60 step 56/463 loss 3.683 epe 2.231 89 img/s lr 4.9e-05
+  epoch 48/60 step 117/463 loss 3.666 epe 2.227 93 img/s lr 4.8e-05
+  epoch 48/60 step 178/463 loss 3.660 epe 2.229 94 img/s lr 4.7e-05
+  epoch 48/60 step 239/463 loss 3.677 epe 2.241 94 img/s lr 4.6e-05
+  epoch 48/60 step 300/463 loss 3.687 epe 2.248 95 img/s lr 4.5e-05
+  epoch 48/60 step 361/463 loss 3.679 epe 2.241 95 img/s lr 4.5e-05
+  epoch 48/60 step 422/463 loss 3.658 epe 2.228 95 img/s lr 4.4e-05
+  epoch 48/60 step 463/463 loss 3.662 epe 2.233 95 img/s lr 4.3e-05
+Epoch  48 | train loss 3.6622 epe 2.2330 | val loss 1.2870 epe 1.7319 | 95 img/s, data wait 1%
+EPE 1.7319 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5074   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8087   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9763   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7502   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.8956   ( 7.97% of pixels)
+  new best 1.7319 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 49/60 step 53/463 loss 3.654 epe 2.223 84 img/s lr 4.2e-05
+  epoch 49/60 step 114/463 loss 3.655 epe 2.231 90 img/s lr 4.1e-05
+  epoch 49/60 step 175/463 loss 3.644 epe 2.227 92 img/s lr 4.0e-05
+  epoch 49/60 step 236/463 loss 3.600 epe 2.198 93 img/s lr 4.0e-05
+  epoch 49/60 step 297/463 loss 3.620 epe 2.211 94 img/s lr 3.9e-05
+  epoch 49/60 step 358/463 loss 3.613 epe 2.206 94 img/s lr 3.8e-05
+  epoch 49/60 step 419/463 loss 3.617 epe 2.203 95 img/s lr 3.7e-05
+  epoch 49/60 step 463/463 loss 3.625 epe 2.208 95 img/s lr 3.6e-05
+Epoch  49 | train loss 3.6248 epe 2.2083 | val loss 1.2605 epe 1.6983 | 95 img/s, data wait 2%
+EPE 1.6983 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5193   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8016   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9787   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7338   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.4476   ( 7.97% of pixels)
+  new best 1.6983 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 50/60 step 55/463 loss 3.597 epe 2.188 88 img/s lr 3.6e-05
+  epoch 50/60 step 116/463 loss 3.602 epe 2.191 92 img/s lr 3.5e-05
+  epoch 50/60 step 177/463 loss 3.587 epe 2.191 94 img/s lr 3.4e-05
+  epoch 50/60 step 238/463 loss 3.598 epe 2.196 94 img/s lr 3.3e-05
+  epoch 50/60 step 299/463 loss 3.615 epe 2.204 95 img/s lr 3.2e-05
+  epoch 50/60 step 360/463 loss 3.598 epe 2.193 95 img/s lr 3.2e-05
+  epoch 50/60 step 421/463 loss 3.608 epe 2.198 95 img/s lr 3.1e-05
+  epoch 50/60 step 463/463 loss 3.618 epe 2.204 95 img/s lr 3.0e-05
+Epoch  50 | train loss 3.6182 epe 2.2039 | val loss 1.2677 epe 1.7099 | 95 img/s, data wait 1%
+EPE 1.7099 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5282   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.8100   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9902   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7579   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.4570   ( 7.97% of pixels)
+  epoch 51/60 step 53/463 loss 3.606 epe 2.198 84 img/s lr 3.0e-05
+  epoch 51/60 step 113/463 loss 3.608 epe 2.200 90 img/s lr 2.9e-05
+  epoch 51/60 step 174/463 loss 3.604 epe 2.198 92 img/s lr 2.8e-05
+  epoch 51/60 step 235/463 loss 3.586 epe 2.185 93 img/s lr 2.7e-05
+  epoch 51/60 step 296/463 loss 3.610 epe 2.197 94 img/s lr 2.7e-05
+  epoch 51/60 step 357/463 loss 3.624 epe 2.207 94 img/s lr 2.6e-05
+  epoch 51/60 step 418/463 loss 3.617 epe 2.202 95 img/s lr 2.5e-05
+  epoch 51/60 step 463/463 loss 3.628 epe 2.210 95 img/s lr 2.5e-05
+Epoch  51 | train loss 3.6282 epe 2.2097 | val loss 1.2612 epe 1.6999 | 95 img/s, data wait 2%
+EPE 1.6999 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5030   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7835   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9658   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7268   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.6340   ( 7.97% of pixels)
+  epoch 52/60 step 56/463 loss 3.660 epe 2.219 89 img/s lr 2.4e-05
+  epoch 52/60 step 117/463 loss 3.565 epe 2.163 93 img/s lr 2.3e-05
+  epoch 52/60 step 178/463 loss 3.577 epe 2.168 94 img/s lr 2.3e-05
+  epoch 52/60 step 239/463 loss 3.597 epe 2.183 94 img/s lr 2.2e-05
+  epoch 52/60 step 300/463 loss 3.592 epe 2.181 95 img/s lr 2.1e-05
+  epoch 52/60 step 361/463 loss 3.615 epe 2.195 95 img/s lr 2.1e-05
+  epoch 52/60 step 422/463 loss 3.610 epe 2.194 95 img/s lr 2.0e-05
+  epoch 52/60 step 463/463 loss 3.599 epe 2.187 95 img/s lr 2.0e-05
+Epoch  52 | train loss 3.5993 epe 2.1867 | val loss 1.2500 epe 1.6840 | 95 img/s, data wait 1%
+EPE 1.6840 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4975   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7831   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9658   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7411   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.4392   ( 7.97% of pixels)
+  new best 1.6840 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 53/60 step 54/463 loss 3.579 epe 2.171 86 img/s lr 1.9e-05
+  epoch 53/60 step 115/463 loss 3.543 epe 2.147 91 img/s lr 1.8e-05
+  epoch 53/60 step 176/463 loss 3.574 epe 2.170 93 img/s lr 1.8e-05
+  epoch 53/60 step 237/463 loss 3.610 epe 2.195 94 img/s lr 1.7e-05
+  epoch 53/60 step 298/463 loss 3.609 epe 2.193 94 img/s lr 1.7e-05
+  epoch 53/60 step 359/463 loss 3.604 epe 2.190 95 img/s lr 1.6e-05
+  epoch 53/60 step 420/463 loss 3.600 epe 2.186 95 img/s lr 1.5e-05
+  epoch 53/60 step 463/463 loss 3.583 epe 2.175 95 img/s lr 1.5e-05
+Epoch  53 | train loss 3.5831 epe 2.1749 | val loss 1.2433 epe 1.6749 | 95 img/s, data wait 1%
+EPE 1.6749 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5006   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7828   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9588   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7012   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3990   ( 7.97% of pixels)
+  new best 1.6749 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 54/60 step 57/463 loss 3.431 epe 2.070 90 img/s lr 1.5e-05
+  epoch 54/60 step 118/463 loss 3.495 epe 2.117 93 img/s lr 1.4e-05
+  epoch 54/60 step 179/463 loss 3.561 epe 2.162 94 img/s lr 1.3e-05
+  epoch 54/60 step 240/463 loss 3.572 epe 2.167 95 img/s lr 1.3e-05
+  epoch 54/60 step 301/463 loss 3.561 epe 2.161 95 img/s lr 1.2e-05
+  epoch 54/60 step 362/463 loss 3.557 epe 2.158 95 img/s lr 1.2e-05
+  epoch 54/60 step 423/463 loss 3.572 epe 2.170 96 img/s lr 1.1e-05
+  epoch 54/60 step 463/463 loss 3.565 epe 2.164 96 img/s lr 1.1e-05
+Epoch  54 | train loss 3.5654 epe 2.1642 | val loss 1.2486 epe 1.6845 | 96 img/s, data wait 1%
+EPE 1.6845 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5010   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7900   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9636   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7165   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.4646   ( 7.97% of pixels)
+  epoch 55/60 step 56/463 loss 3.566 epe 2.154 88 img/s lr 1.1e-05
+  epoch 55/60 step 117/463 loss 3.569 epe 2.156 92 img/s lr 1.0e-05
+  epoch 55/60 step 178/463 loss 3.589 epe 2.173 94 img/s lr 9.7e-06
+  epoch 55/60 step 239/463 loss 3.599 epe 2.181 94 img/s lr 9.3e-06
+  epoch 55/60 step 300/463 loss 3.565 epe 2.159 95 img/s lr 8.9e-06
+  epoch 55/60 step 361/463 loss 3.568 epe 2.165 95 img/s lr 8.4e-06
+  epoch 55/60 step 422/463 loss 3.579 epe 2.170 95 img/s lr 8.0e-06
+  epoch 55/60 step 463/463 loss 3.569 epe 2.165 95 img/s lr 7.7e-06
+Epoch  55 | train loss 3.5691 epe 2.1654 | val loss 1.2391 epe 1.6727 | 95 img/s, data wait 1%
+EPE 1.6727 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4987   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7819   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9585   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7023   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3824   ( 7.97% of pixels)
+  new best 1.6727 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 56/60 step 55/463 loss 3.612 epe 2.178 87 img/s lr 7.4e-06
+  epoch 56/60 step 116/463 loss 3.611 epe 2.186 92 img/s lr 7.0e-06
+  epoch 56/60 step 177/463 loss 3.539 epe 2.138 93 img/s lr 6.6e-06
+  epoch 56/60 step 238/463 loss 3.483 epe 2.105 94 img/s lr 6.3e-06
+  epoch 56/60 step 299/463 loss 3.474 epe 2.102 94 img/s lr 5.9e-06
+  epoch 56/60 step 360/463 loss 3.500 epe 2.119 95 img/s lr 5.5e-06
+  epoch 56/60 step 421/463 loss 3.524 epe 2.134 95 img/s lr 5.2e-06
+  epoch 56/60 step 463/463 loss 3.528 epe 2.137 95 img/s lr 5.0e-06
+Epoch  56 | train loss 3.5285 epe 2.1369 | val loss 1.2376 epe 1.6701 | 95 img/s, data wait 1%
+EPE 1.6701 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4999   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7765   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9530   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.6907   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3880   ( 7.97% of pixels)
+  new best 1.6701 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 57/60 step 54/463 loss 3.506 epe 2.109 86 img/s lr 4.7e-06
+  epoch 57/60 step 115/463 loss 3.512 epe 2.121 91 img/s lr 4.4e-06
+  epoch 57/60 step 176/463 loss 3.529 epe 2.137 93 img/s lr 4.1e-06
+  epoch 57/60 step 237/463 loss 3.556 epe 2.156 94 img/s lr 3.8e-06
+  epoch 57/60 step 298/463 loss 3.528 epe 2.140 94 img/s lr 3.5e-06
+  epoch 57/60 step 359/463 loss 3.509 epe 2.128 95 img/s lr 3.3e-06
+  epoch 57/60 step 420/463 loss 3.515 epe 2.133 95 img/s lr 3.0e-06
+  epoch 57/60 step 463/463 loss 3.514 epe 2.131 95 img/s lr 2.8e-06
+Epoch  57 | train loss 3.5139 epe 2.1308 | val loss 1.2340 epe 1.6649 | 95 img/s, data wait 1%
+EPE 1.6649 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4992   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7740   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9471   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.6953   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3351   ( 7.97% of pixels)
+  new best 1.6649 -> /home/flowww_run/runs/c2_residual_crops/best.pt
+  epoch 58/60 step 55/463 loss 3.416 epe 2.067 87 img/s lr 2.6e-06
+  epoch 58/60 step 116/463 loss 3.474 epe 2.101 91 img/s lr 2.4e-06
+  epoch 58/60 step 177/463 loss 3.482 epe 2.109 93 img/s lr 2.2e-06
+  epoch 58/60 step 238/463 loss 3.493 epe 2.114 94 img/s lr 2.0e-06
+  epoch 58/60 step 299/463 loss 3.510 epe 2.126 94 img/s lr 1.8e-06
+  epoch 58/60 step 360/463 loss 3.518 epe 2.129 95 img/s lr 1.6e-06
+  epoch 58/60 step 421/463 loss 3.512 epe 2.125 95 img/s lr 1.4e-06
+  epoch 58/60 step 463/463 loss 3.510 epe 2.124 95 img/s lr 1.3e-06
+Epoch  58 | train loss 3.5097 epe 2.1240 | val loss 1.2399 epe 1.6732 | 95 img/s, data wait 1%
+EPE 1.6732 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.5024   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7875   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9604   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7120   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3356   ( 7.97% of pixels)
+  epoch 59/60 step 54/463 loss 3.447 epe 2.079 85 img/s lr 1.1e-06
+  epoch 59/60 step 115/463 loss 3.512 epe 2.120 91 img/s lr 9.9e-07
+  epoch 59/60 step 176/463 loss 3.520 epe 2.124 93 img/s lr 8.5e-07
+  epoch 59/60 step 237/463 loss 3.557 epe 2.151 93 img/s lr 7.2e-07
+  epoch 59/60 step 298/463 loss 3.561 epe 2.156 94 img/s lr 6.1e-07
+  epoch 59/60 step 359/463 loss 3.549 epe 2.149 94 img/s lr 5.0e-07
+  epoch 59/60 step 420/463 loss 3.548 epe 2.150 95 img/s lr 4.1e-07
+  epoch 59/60 step 463/463 loss 3.529 epe 2.138 95 img/s lr 3.5e-07
+Epoch  59 | train loss 3.5290 epe 2.1376 | val loss 1.2370 epe 1.6673 | 95 img/s, data wait 2%
+EPE 1.6673 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4965   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7868   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9633   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7054   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3009   ( 7.97% of pixels)
+  epoch 60/60 step 57/463 loss 3.565 epe 2.164 90 img/s lr 2.7e-07
+  epoch 60/60 step 118/463 loss 3.582 epe 2.183 93 img/s lr 2.1e-07
+  epoch 60/60 step 179/463 loss 3.592 epe 2.181 94 img/s lr 1.5e-07
+  epoch 60/60 step 240/463 loss 3.544 epe 2.149 95 img/s lr 1.1e-07
+  epoch 60/60 step 300/463 loss 3.543 epe 2.147 95 img/s lr 7.5e-08
+  epoch 60/60 step 361/463 loss 3.558 epe 2.156 95 img/s lr 5.2e-08
+  epoch 60/60 step 422/463 loss 3.552 epe 2.150 95 img/s lr 3.9e-08
+  epoch 60/60 step 463/463 loss 3.531 epe 2.137 96 img/s lr 3.7e-08
+Epoch  60 | train loss 3.5310 epe 2.1371 | val loss 1.2369 epe 1.6676 | 95 img/s, data wait 1%
+EPE 1.6676 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4968   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7851   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9589   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.6959   (15.11% of pixels)
+  |flow|     >32 px : EPE 11.3341   ( 7.97% of pixels)
+Done. Best val EPE 1.6649 px

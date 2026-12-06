@@ -1,0 +1,1 @@
+{"pairs": 1041, "scenes": 23, "frame_size_hw": [436, 1024], "warp_error_visible": {"clean": {"warped": 0.007912027046960942, "unwarped": 0.04293124843388795, "wrong_direction": 0.06077748460366446}, "final": {"warped": 0.009877872105468722, "unwarped": 0.04029608375447638, "wrong_direction": 0.06075725726345007}}}

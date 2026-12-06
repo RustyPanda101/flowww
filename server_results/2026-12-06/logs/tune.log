@@ -1,0 +1,3 @@
+Reusing saved tuning from /home/flowww_run/runs/c2_residual_crops/tuning.json
+Using batch 48, lr 3.67e-04, channels_last True, 26 workers x 4 batches
+Estimated training time for all 60 epochs: 3.8 h at 98 img/s. Data loading and validation add to this.

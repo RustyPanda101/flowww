@@ -1,0 +1,153 @@
+===== FLOWWW SINTEL REPORT START | code 4b6f357b1b90 | 2026-12-06 14:07 =====
+
+## STAGES
+environment              ok                2s  
+models                   ok                0s  
+dataset                  ok                2s  
+eval_c1_crops            ok              173s  
+eval_e5_corr_pyramid     ok              172s  
+eval_r1_residual         ok              175s  
+eval_c2_residual_crops   ok              174s  
+NOTE: The previous session stopped during 'eval_r1_residual' without an error. The kernel was restarted or killed (often out of system RAM).
+
+## THINGS TO CHECK
+INPUT SIZE MATTERS: c1_crops clean is better at train_scale (3.438) than native (3.775)
+EXTRA ITERATIONS HURT: c1_crops clean/native 3.775 at 6, 5.979 at 24
+INPUT SIZE MATTERS: c1_crops final is better at train_scale (4.784) than native (5.086)
+EXTRA ITERATIONS HURT: c1_crops final/native 5.086 at 6, 6.990 at 24
+INPUT SIZE MATTERS: e5_corr_pyramid clean is better at train_scale (3.690) than native (5.256)
+EXTRA ITERATIONS HURT: e5_corr_pyramid clean/native 5.256 at 6, 6.290 at 24
+INPUT SIZE MATTERS: e5_corr_pyramid final is better at train_scale (4.800) than native (6.287)
+EXTRA ITERATIONS HURT: e5_corr_pyramid final/native 6.287 at 6, 6.906 at 24
+INPUT SIZE MATTERS: r1_residual clean is better at train_scale (3.342) than native (5.281)
+INPUT SIZE MATTERS: r1_residual final is better at train_scale (4.431) than native (6.054)
+INPUT SIZE MATTERS: c2_residual_crops clean is better at train_scale (3.054) than native (3.654)
+INPUT SIZE MATTERS: c2_residual_crops final is better at train_scale (4.402) than native (4.834)
+
+## ENVIRONMENT
+{"python": "3.10.22", "cpus": 28, "ram_gb": 322, "shm_free_gb": 161.1, "disk_free_gb": 52, "nvidia_smi": ["NVIDIA H200", "143771", "595.58.03"], "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 91900, "numpy": "2.2.6", "cv2": "5.1.0", "cuda_available": true, "gpu": "NVIDIA H200", "gpu_gb": 150.1}
+
+## DATA
+{"root": "/home/flowww_run/sintel/data", "pairs": 1041, "scenes": 23, "frame_size_hw": [436, 1024], "warp_error_visible": {"clean": {"warped": 0.007912027046960942, "unwarped": 0.04293124843388795, "wrong_direction": 0.06077748460366446}, "final": {"warped": 0.009877872105468722, "unwarped": 0.04029608375447638, "wrong_direction": 0.06075725726345007}}}
+
+## MODELS
+c1_crops: epoch 59, Chairs val EPE 2.2217, seq_weight 0.1, 6 iterations, corr_levels 3, base_ch 96, residual_flow False, sha 0df5100083b9, inputs (H, W) {"native": [436, 1024], "train_scale": [292, 512], "square256": [256, 256]}
+e5_corr_pyramid: epoch 59, Chairs val EPE 1.3795, seq_weight 0.1, 6 iterations, corr_levels 3, base_ch 96, residual_flow False, sha 653613cf501c, inputs (H, W) {"native": [436, 1024], "train_scale": [292, 512], "square256": [256, 256]}
+r1_residual: epoch 57, Chairs val EPE 1.0116, seq_weight 1.0, 6 iterations, corr_levels 3, base_ch 96, residual_flow True, sha 1cc9acae7151, inputs (H, W) {"native": [436, 1024], "train_scale": [292, 512], "square256": [256, 256]}
+c2_residual_crops: epoch 57, Chairs val EPE 1.6649, seq_weight 1.0, 6 iterations, corr_levels 3, base_ch 96, residual_flow True, sha 6eb9275623ab, inputs (H, W) {"native": [436, 1024], "train_scale": [292, 512], "square256": [256, 256]}
+
+## EPE IN FULL-SIZE PIXELS (headline: native / all)
+model            pass  input             all   matched unmatched     s0-10    s10-40      s40+    >1px   >3px   >5px  size@s40+
+c1_crops         clean native          3.775     2.130    24.654     0.715     3.628    25.798   27.2%  11.8%   8.7%       0.78
+c1_crops         clean train_scale     3.438     2.070    20.800     0.974     4.369    18.881   39.3%  14.8%   9.7%       0.86
+c1_crops         clean square256       4.398     2.970    22.528     1.400     5.862    22.464   56.5%  22.8%  14.1%       0.84
+c1_crops         final native          5.086     3.151    29.655     0.948     5.177    34.239   31.0%  15.4%  11.8%       0.72
+c1_crops         final train_scale     4.784     3.135    25.712     1.192     5.731    28.190   42.0%  18.2%  12.8%       0.78
+c1_crops         final square256       5.638     3.925    27.382     1.540     6.874    32.000   56.6%  25.1%  16.8%       0.74
+e5_corr_pyramid  clean native          5.256     3.355    29.390     0.629     3.438    42.059   24.6%  13.1%  10.6%       0.59
+e5_corr_pyramid  clean train_scale     3.690     2.165    23.038     0.883     4.077    22.754   34.5%  13.6%   9.3%       0.81
+e5_corr_pyramid  clean square256       3.911     2.547    21.224     1.221     5.273    20.012   51.3%  18.9%  12.0%       0.85
+e5_corr_pyramid  final native          6.287     4.177    33.061     0.837     4.821    48.149   28.1%  16.1%  13.2%       0.56
+e5_corr_pyramid  final train_scale     4.800     3.072    26.731     1.050     5.208    30.504   37.1%  16.8%  12.2%       0.74
+e5_corr_pyramid  final square256       5.029     3.443    25.151     1.326     6.142    28.864   52.2%  21.2%  14.4%       0.76
+r1_residual      clean native          5.281     3.412    29.012     0.411     2.537    45.826   18.6%  11.5%   9.7%       0.53
+r1_residual      clean train_scale     3.342     1.870    22.027     0.601     3.096    23.319   23.0%  10.6%   7.7%       0.79
+r1_residual      clean square256       3.416     2.080    20.371     0.877     4.287    19.522   33.5%  14.1%   9.4%       0.86
+r1_residual      final native          6.054     4.029    31.750     0.616     3.823    49.505   22.9%  14.4%  12.1%       0.52
+r1_residual      final train_scale     4.431     2.744    25.844     0.787     4.185    30.816   27.0%  13.9%  10.4%       0.72
+r1_residual      final square256       4.500     2.952    24.152     1.034     5.097    27.784   36.0%  17.0%  11.9%       0.77
+c2_residual_crop clean native          3.654     2.025    24.336     0.524     2.823    27.675   19.0%   9.8%   7.7%       0.76
+c2_residual_crop clean train_scale     3.054     1.727    19.898     0.740     3.616    18.243   26.7%  11.5%   7.8%       0.86
+c2_residual_crop clean square256       3.882     2.468    21.831     1.060     5.086    21.264   39.6%  17.2%  11.3%       0.86
+c2_residual_crop final native          4.834     2.931    28.985     0.773     4.408    34.565   23.8%  13.4%  10.6%       0.73
+c2_residual_crop final train_scale     4.402     2.788    24.900     0.971     5.028    27.373   30.8%  15.1%  10.8%       0.80
+c2_residual_crop final square256       5.021     3.354    26.176     1.247     6.087    29.462   41.8%  20.0%  13.9%       0.77
+(zero flow)                           13.496    11.306    41.288     2.806    19.388    76.437
+(pixel share)                          1.000     0.927     0.073     0.690     0.213     0.097
+
+## EPE BY ITERATIONS (full-size pixels)
+c1_crops clean/native: {"2": 10.566, "4": 5.111, "6": 3.775, "8": 3.89, "12": 4.303, "16": 4.7, "24": 5.979}
+c1_crops clean/train_scale: {"2": 10.754, "4": 4.442, "6": 3.438, "8": 3.749, "12": 4.286, "16": 4.755, "24": 6.061}
+c1_crops clean/square256: {"2": 11.308, "4": 5.107, "6": 4.398, "8": 4.672, "12": 5.157, "16": 5.628, "24": 6.937}
+c1_crops final/native: {"2": 11.537, "4": 6.36, "6": 5.086, "8": 5.11, "12": 5.422, "16": 5.802, "24": 6.99}
+c1_crops final/train_scale: {"2": 11.692, "4": 5.774, "6": 4.784, "8": 5.004, "12": 5.468, "16": 5.881, "24": 7.067}
+c1_crops final/square256: {"2": 11.996, "4": 6.283, "6": 5.638, "8": 5.866, "12": 6.275, "16": 6.693, "24": 7.789}
+e5_corr_pyramid clean/native: {"2": 11.324, "4": 6.251, "6": 5.256, "8": 5.266, "12": 5.514, "16": 5.771, "24": 6.29}
+e5_corr_pyramid clean/train_scale: {"2": 11.284, "4": 4.65, "6": 3.69, "8": 3.839, "12": 4.266, "16": 4.651, "24": 5.412}
+e5_corr_pyramid clean/square256: {"2": 12.349, "4": 4.491, "6": 3.911, "8": 4.155, "12": 4.675, "16": 5.147, "24": 6.057}
+e5_corr_pyramid final/native: {"2": 11.902, "4": 7.208, "6": 6.287, "8": 6.183, "12": 6.291, "16": 6.471, "24": 6.906}
+e5_corr_pyramid final/train_scale: {"2": 11.917, "4": 5.695, "6": 4.8, "8": 4.86, "12": 5.198, "16": 5.562, "24": 6.31}
+e5_corr_pyramid final/square256: {"2": 12.775, "4": 5.551, "6": 5.029, "8": 5.18, "12": 5.611, "16": 6.06, "24": 6.903}
+r1_residual clean/native: {"2": 7.37, "4": 5.971, "6": 5.281, "8": 4.864, "12": 4.406, "16": 4.163, "24": 3.924}
+r1_residual clean/train_scale: {"2": 5.442, "4": 3.902, "6": 3.342, "8": 3.129, "12": 3.014, "16": 3.024, "24": 3.117}
+r1_residual clean/square256: {"2": 4.735, "4": 3.612, "6": 3.416, "8": 3.399, "12": 3.491, "16": 3.574, "24": 3.753}
+r1_residual final/native: {"2": 7.941, "4": 6.688, "6": 6.054, "8": 5.665, "12": 5.246, "16": 5.023, "24": 4.833}
+r1_residual final/train_scale: {"2": 6.303, "4": 4.936, "6": 4.431, "8": 4.23, "12": 4.127, "16": 4.12, "24": 4.218}
+r1_residual final/square256: {"2": 5.718, "4": 4.712, "6": 4.5, "8": 4.474, "12": 4.54, "16": 4.616, "24": 4.793}
+c2_residual_crops clean/native: {"2": 6.07, "4": 4.392, "6": 3.654, "8": 3.254, "12": 2.913, "16": 2.841, "24": 2.866}
+c2_residual_crops clean/train_scale: {"2": 4.741, "4": 3.354, "6": 3.054, "8": 2.976, "12": 3.011, "16": 3.083, "24": 3.25}
+c2_residual_crops clean/square256: {"2": 5.027, "4": 3.989, "6": 3.882, "8": 3.877, "12": 3.933, "16": 4.068, "24": 4.236}
+c2_residual_crops final/native: {"2": 6.949, "4": 5.474, "6": 4.834, "8": 4.494, "12": 4.259, "16": 4.264, "24": 4.351}
+c2_residual_crops final/train_scale: {"2": 5.853, "4": 4.657, "6": 4.402, "8": 4.341, "12": 4.351, "16": 4.429, "24": 4.592}
+c2_residual_crops final/square256: {"2": 6.169, "4": 5.157, "6": 5.021, "8": 5.003, "12": 5.076, "16": 5.138, "24": 5.264}
+
+## RUNNING-ESTIMATE EPE AFTER EACH ITERATION (native input, 1/4-size pixels)
+c1_crops clean: [2.29, 1.71, 1.4, 1.21, 1.09, 1.02, 0.98, 0.96, 0.96, 0.97, 0.99, 1.02, 1.05, 1.09, 1.13, 1.18, 1.24, 1.3, 1.36, 1.44, 1.53, 1.62, 1.73, 1.85]
+c1_crops final: [2.42, 1.92, 1.65, 1.49, 1.39, 1.33, 1.29, 1.27, 1.27, 1.27, 1.29, 1.31, 1.34, 1.38, 1.41, 1.46, 1.51, 1.56, 1.62, 1.69, 1.77, 1.86, 1.96, 2.07]
+e5_corr_pyramid clean: [2.51, 2.0, 1.73, 1.56, 1.45, 1.38, 1.33, 1.3, 1.29, 1.29, 1.29, 1.3, 1.32, 1.34, 1.36, 1.38, 1.41, 1.44, 1.46, 1.49, 1.52, 1.55, 1.59, 1.62]
+e5_corr_pyramid final: [2.6, 2.15, 1.92, 1.78, 1.68, 1.62, 1.57, 1.54, 1.52, 1.51, 1.51, 1.52, 1.52, 1.53, 1.55, 1.57, 1.59, 1.61, 1.63, 1.65, 1.68, 1.71, 1.73, 1.76]
+r1_residual clean: [2.4, 1.96, 1.74, 1.58, 1.47, 1.38, 1.31, 1.26, 1.21, 1.18, 1.15, 1.12, 1.1, 1.08, 1.06, 1.05, 1.04, 1.03, 1.02, 1.01, 1.0, 0.99, 0.99, 0.98]
+r1_residual final: [2.49, 2.09, 1.89, 1.76, 1.65, 1.57, 1.5, 1.45, 1.41, 1.38, 1.35, 1.32, 1.31, 1.29, 1.27, 1.26, 1.25, 1.24, 1.23, 1.22, 1.22, 1.21, 1.21, 1.2]
+c2_residual_crops clean: [2.25, 1.67, 1.38, 1.2, 1.07, 0.97, 0.9, 0.85, 0.81, 0.78, 0.75, 0.74, 0.73, 0.72, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71]
+c2_residual_crops final: [2.37, 1.86, 1.61, 1.45, 1.34, 1.25, 1.19, 1.15, 1.11, 1.09, 1.08, 1.07, 1.06, 1.06, 1.06, 1.06, 1.06, 1.07, 1.07, 1.07, 1.08, 1.08, 1.08, 1.08]
+
+## e5_corr_pyramid VS c1_crops (EPE change; negative is better)
+clean native      {"all": "+39.2%", "matched": "+57.5%", "unmatched": "+19.2%", "s0-10": "-12.1%", "s10-40": "-5.3%", "s40+": "+63.0%"}  better in 13/23 scenes
+clean train_scale {"all": "+7.3%", "matched": "+4.6%", "unmatched": "+10.8%", "s0-10": "-9.4%", "s10-40": "-6.7%", "s40+": "+20.5%"}  better in 16/23 scenes
+clean square256   {"all": "-11.1%", "matched": "-14.2%", "unmatched": "-5.8%", "s0-10": "-12.8%", "s10-40": "-10.0%", "s40+": "-10.9%"}  better in 21/23 scenes
+final native      {"all": "+23.6%", "matched": "+32.6%", "unmatched": "+11.5%", "s0-10": "-11.8%", "s10-40": "-6.9%", "s40+": "+40.6%"}  better in 14/23 scenes
+final train_scale {"all": "+0.3%", "matched": "-2.0%", "unmatched": "+4.0%", "s0-10": "-11.9%", "s10-40": "-9.1%", "s40+": "+8.2%"}  better in 17/23 scenes
+final square256   {"all": "-10.8%", "matched": "-12.3%", "unmatched": "-8.1%", "s0-10": "-13.9%", "s10-40": "-10.7%", "s40+": "-9.8%"}  better in 22/23 scenes
+
+## r1_residual VS c1_crops (EPE change; negative is better)
+clean native      {"all": "+39.9%", "matched": "+60.2%", "unmatched": "+17.7%", "s0-10": "-42.5%", "s10-40": "-30.1%", "s40+": "+77.6%"}  better in 14/23 scenes
+clean train_scale {"all": "-2.8%", "matched": "-9.7%", "unmatched": "+5.9%", "s0-10": "-38.3%", "s10-40": "-29.1%", "s40+": "+23.5%"}  better in 18/23 scenes
+clean square256   {"all": "-22.3%", "matched": "-30.0%", "unmatched": "-9.6%", "s0-10": "-37.4%", "s10-40": "-26.9%", "s40+": "-13.1%"}  better in 23/23 scenes
+final native      {"all": "+19.0%", "matched": "+27.9%", "unmatched": "+7.1%", "s0-10": "-35.1%", "s10-40": "-26.2%", "s40+": "+44.6%"}  better in 15/23 scenes
+final train_scale {"all": "-7.4%", "matched": "-12.5%", "unmatched": "+0.5%", "s0-10": "-34.0%", "s10-40": "-27.0%", "s40+": "+9.3%"}  better in 20/23 scenes
+final square256   {"all": "-20.2%", "matched": "-24.8%", "unmatched": "-11.8%", "s0-10": "-32.9%", "s10-40": "-25.8%", "s40+": "-13.2%"}  better in 23/23 scenes
+
+## c2_residual_crops VS c1_crops (EPE change; negative is better)
+clean native      {"all": "-3.2%", "matched": "-4.9%", "unmatched": "-1.3%", "s0-10": "-26.8%", "s10-40": "-22.2%", "s40+": "+7.3%"}  better in 18/23 scenes
+clean train_scale {"all": "-11.2%", "matched": "-16.6%", "unmatched": "-4.3%", "s0-10": "-24.1%", "s10-40": "-17.2%", "s40+": "-3.4%"}  better in 22/23 scenes
+clean square256   {"all": "-11.7%", "matched": "-16.9%", "unmatched": "-3.1%", "s0-10": "-24.3%", "s10-40": "-13.2%", "s40+": "-5.3%"}  better in 23/23 scenes
+final native      {"all": "-5.0%", "matched": "-7.0%", "unmatched": "-2.3%", "s0-10": "-18.5%", "s10-40": "-14.9%", "s40+": "+1.0%"}  better in 21/23 scenes
+final train_scale {"all": "-8.0%", "matched": "-11.1%", "unmatched": "-3.2%", "s0-10": "-18.5%", "s10-40": "-12.3%", "s40+": "-2.9%"}  better in 22/23 scenes
+final square256   {"all": "-10.9%", "matched": "-14.5%", "unmatched": "-4.4%", "s0-10": "-19.0%", "s10-40": "-11.4%", "s40+": "-7.9%"}  better in 23/23 scenes
+
+## EPE BY SCENE (native; clean / final)
+scene                 c1_crops   e5_corr_pyramid       r1_residual  c2_residual_crop
+alley_1            0.50 / 0.55       0.45 / 0.47       0.28 / 0.31       0.33 / 0.38
+alley_2            0.63 / 0.61       0.55 / 0.55       0.25 / 0.26       0.30 / 0.31
+ambush_2         19.62 / 38.75     29.76 / 43.94     32.05 / 43.83     21.87 / 37.17
+ambush_4         15.03 / 22.67     16.03 / 21.20     16.17 / 20.92     13.85 / 21.40
+ambush_5           6.37 / 9.28      8.73 / 10.98      9.24 / 10.86       6.50 / 8.78
+ambush_6          7.73 / 15.99      9.96 / 17.17     10.37 / 16.25      7.92 / 14.55
+ambush_7           0.83 / 1.05       0.76 / 1.02       0.62 / 0.78       0.58 / 0.89
+bamboo_1           0.74 / 0.76       0.72 / 0.73       0.54 / 0.56       0.65 / 0.65
+bamboo_2           1.09 / 1.10       1.00 / 1.03       0.85 / 0.91       0.90 / 0.96
+bandage_1          0.80 / 0.92       0.69 / 0.81       0.56 / 0.72       0.64 / 0.85
+bandage_2          0.50 / 0.71       0.45 / 0.67       0.34 / 0.60       0.41 / 0.66
+cave_2            9.54 / 12.29     19.39 / 21.56     20.75 / 22.20      9.68 / 12.40
+cave_4             4.19 / 4.43       4.26 / 4.57       3.98 / 4.13       4.00 / 4.04
+market_2           0.89 / 1.04       0.78 / 0.97       0.62 / 0.85       0.70 / 0.91
+market_5         13.47 / 15.30     17.37 / 18.17     17.26 / 17.29     13.02 / 14.52
+market_6           5.01 / 5.23       5.91 / 6.32       5.19 / 5.48       4.45 / 4.91
+mountain_1         0.65 / 0.89       0.64 / 0.79       0.40 / 0.56       0.45 / 0.64
+shaman_2           0.36 / 0.40       0.31 / 0.36       0.26 / 0.33       0.32 / 0.39
+shaman_3           0.50 / 0.70       0.43 / 0.61       0.23 / 0.41       0.29 / 0.51
+sleeping_1         0.39 / 0.40       0.33 / 0.35       0.16 / 0.17       0.21 / 0.21
+sleeping_2         0.39 / 0.39       0.32 / 0.32       0.16 / 0.16       0.19 / 0.19
+temple_2           2.46 / 3.09       3.16 / 3.73       3.23 / 3.56       2.33 / 2.78
+temple_3         11.10 / 13.18     20.16 / 22.41     20.67 / 21.73     11.54 / 13.91
+===== FLOWWW SINTEL REPORT END =====

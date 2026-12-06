@@ -1,0 +1,133 @@
+===== FLOWWW REPORT START | run c2_residual_crops | code 4b6f357b1b90 | 2026-12-06 13:34 =====
+
+## STAGES
+environment  ok                  2s  
+dataset      ok                  2s  
+reference    ok                 23s  
+tune         ok                  0s  
+train        ok              10681s  
+evaluate     ok                 32s  
+compare      ok                 11s  
+
+## POSSIBLE PROBLEMS
+FLOW TOO SMALL: predicted/true magnitude {'>32': 0.88}
+
+## ENVIRONMENT
+{"python": "3.10.22", "cpus": 28, "ram_gb": 322, "shm_free_gb": 161.1, "disk_free_gb": 52, "nvidia_smi": ["NVIDIA H200", "143771", "595.58.03"], "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 91900, "numpy": "2.2.6", "cv2": "5.1.0", "cuda_available": true, "gpu": "NVIDIA H200", "gpu_gb": 150.1}
+
+## DATA
+{"samples": 22872, "train": 22232, "val": 640, "file_sizes": {"images": {"589839": 45744}, "flow": {"1572876": 22872}}, "warp_error": {"warped": 0.03190789109794423, "unwarped": 0.09212579461745918, "wrong_direction": 0.11397582292556763}}
+
+## SPEED TEST
+input 368x496 (HxW)
+batch  48 channels_last=False 79 img/s, 65.6 GB
+batch  48 channels_last=True  98 img/s, 63.6 GB
+chosen: batch 48
+
+## CONFIG
+{"name": "c2_residual_crops", "data_root": "/home/flowww_run/data/FlyingChairs_release", "split_file": "/home/flowww_run/data/FlyingChairs_train_val.txt", "val_fraction": 0.1, "subset_size": null, "resolution": 256, "crop_size": [368, 496], "num_workers": 26, "prefetch_factor": 4, "base_ch": 96, "max_disp": 4, "n_iters": 6, "corr_levels": 3, "norm": "batch", "decoder_widths": [64, 32, 16], "residual_flow": true, "batch_size": 48, "epochs": 60, "lr": 0.0003674234614174766, "weight_decay": 1e-06, "pct_start": 0.1, "div_factor": 10.0, "final_div_factor": 1000.0, "grad_clip": 1.0, "scale_weights": [1.0, 0.5, 0.25], "smooth_weight": 0.0001, "grad_weight": 0.02, "photo_weight": 0.0, "seq_weight": 1.0, "seq_gamma": 0.8, "hflip_prob": 0.5, "vflip_prob": 0.0, "eraser_prob": 0.0, "asymmetric_color_prob": 0.0, "device": "auto", "amp": true, "compile": false, "channels_last": true, "seed": 42, "out_dir": "/home/flowww_run/runs", "resume": null, "auto_resume": true}
+
+## TRAINING (60 epochs recorded)
+NOTE: this run's validation EPE and motion groups here and in EVALUATION use full-size pixels.
+Do not compare them with 256x256 runs. Use FULL-SIZE CHAIRS TEST for that.
+  ep     lr  tr_loss  tr_epe val_loss val_epe  gnorm gn_max badL badG amp_scale img/s wait% gpu%  watt memGB  sec
+   1 6e-05   14.500  10.669    5.383   7.098  17.59   40.1    0    2     16384    92   1.5   96   616  63.9  246
+   2 1e-04   11.638   8.353    4.833   6.321  29.05   51.9    0    0     16384    95   1.4  100   634  63.9  237
+   3 2e-04   10.447   7.357    4.371   5.692  28.88   65.2    0    0     16384    96   0.9  100   637  63.9  236
+   4 3e-04    9.351   6.469    3.769   4.935  22.49   43.5    0    0     16384    95   1.1  100   639  63.9  236
+   5 3e-04    8.588   5.878    3.972   5.162  17.43   44.4    0    0     16384    95   1.2  100   636  63.9  237
+   6 4e-04    7.849   5.307    3.924   5.176  13.99   26.8    0    1     16384    95   1.0  100   636  63.9  236
+   7 4e-04    7.203   4.809    3.047   3.998  12.88   24.4    0    0     16384    95   1.1   99   634  63.9  236
+   8 4e-04    6.764   4.471    2.669   3.469  12.02   23.2    0    0     16384    95   1.4   99   633  63.9  237
+   9 4e-04    6.463   4.253    2.344   3.076  11.71   27.8    0    0     16384    95   1.2  100   633  63.9  237
+  10 4e-04    6.206   4.058    2.425   3.209  11.06   21.4    0    1     16384    96   0.8  100   634  63.9  235
+  11 4e-04    6.013   3.917    2.223   2.943  10.78   18.5    0    0     16384    95   1.2  100   631  63.9  237
+  12 4e-04    5.829   3.780    2.147   2.839  10.30   24.6    0    0     16384    96   0.9  100   634  63.9  236
+  13 4e-04    5.674   3.664    1.961   2.608  10.16   18.2    0    0     16384    95   1.2  100   633  63.9  236
+  14 3e-04    5.544   3.573    2.009   2.672  10.07   17.7    0    1     16384    96   0.9  100   631  63.9  235
+  15 3e-04    5.448   3.505    1.950   2.564  10.03   29.1    0    0     16384    95   1.4   99   633  63.9  237
+  16 3e-04    5.337   3.430    1.913   2.517   9.35   17.9    0    0     16384    91   3.2   96   588  63.9  250
+  17 3e-04    5.217   3.339    1.884   2.519   9.46   17.0    0    0     16384    95   1.4   99   613  63.3  237
+  18 3e-04    5.086   3.246    1.735   2.319   9.61   19.1    0    0     16384    95   1.5   99   610  63.3  238
+  19 3e-04    5.033   3.207    1.877   2.475   9.50   19.8    0    1     16384    95   1.6   99   612  63.3  238
+  20 3e-04    4.957   3.158    1.888   2.506   9.16   16.4    0    0     16384    95   1.7  100   611  63.3  238
+  21 3e-04    4.913   3.122    1.847   2.435   9.19   18.5    0    0     16384    95   1.0  100   611  63.3  236
+  22 3e-04    4.816   3.046    1.612   2.158   9.16   17.7    0    0     16384    95   1.4  100   612  63.3  237
+  23 3e-04    4.774   3.019    1.674   2.251   9.08   27.5    0    1     16384    95   1.3  100   610  63.3  237
+  24 3e-04    4.668   2.953    1.708   2.275   8.90   22.8    0    0     16384    95   1.6   99   611  63.3  237
+  25 3e-04    4.628   2.920    1.586   2.119   8.93   21.4    0    0     16384    95   1.0  100   612  63.3  236
+  26 3e-04    4.568   2.873    1.561   2.085   8.48   17.4    0    0     16384    95   1.6   99   611  63.3  238
+  27 2e-04    4.514   2.835    1.572   2.109   8.82   24.8    0    1     16384    95   1.4  100   607  63.3  237
+  28 2e-04    4.430   2.780    1.551   2.071   8.82   19.6    0    0     16384    95   1.5   99   607  63.3  237
+  29 2e-04    4.411   2.767    1.556   2.071   8.73   24.7    0    0     16384    95   1.5  100   606  63.3  237
+  30 2e-04    4.331   2.712    1.465   1.970   8.97   22.9    0    0     16384    95   1.1  100   611  63.3  236
+  31 2e-04    4.252   2.653    1.471   1.978   8.72   18.1    0    0     16384    95   1.0   99   611  63.3  237
+  32 2e-04    4.271   2.667    1.453   1.943   9.14   20.5    0    1     16384    95   1.5  100   607  63.3  237
+  33 2e-04    4.202   2.621    1.484   1.991   8.58   20.5    0    0     16384    95   1.4   99   607  63.3  237
+  34 2e-04    4.165   2.591    1.511   2.017   9.11   26.5    0    0     16384    95   1.2   99   606  63.3  237
+  35 2e-04    4.124   2.563    1.389   1.864   8.89   27.9    0    0     16384    95   1.5   99   611  63.3  237
+  36 2e-04    4.123   2.562    1.401   1.882   8.83   19.3    0    1     16384    95   1.1   99   611  63.3  236
+  37 1e-04    4.054   2.513    1.391   1.869   8.56   22.1    0    0     16384    95   1.1   99   609  63.3  236
+  38 1e-04    3.981   2.464    1.369   1.843   8.84   21.1    0    0     16384    95   1.4  100   608  63.3  237
+  39 1e-04    3.941   2.436    1.377   1.850   8.48   45.0    0    0     16384    95   1.0   99   611  63.3  236
+  40 1e-04    3.922   2.418    1.375   1.849   9.03   35.4    0    0     32768    95   1.3  100   610  63.3  236
+  41 1e-04    3.900   2.402    1.347   1.810   8.64   28.5    0    1     16384    95   0.9   99   606  63.3  236
+  42 9e-05    3.857   2.371    1.338   1.799   8.94   45.3    0    0     16384    95   1.5   99   608  63.3  238
+  43 8e-05    3.802   2.333    1.318   1.773   8.68   26.1    0    0     16384    96   0.8   99   609  63.3  236
+  44 7e-05    3.779   2.320    1.311   1.769   9.04   25.2    0    0     16384    95   1.3  100   607  63.3  237
+  45 7e-05    3.758   2.303    1.328   1.789   8.79   29.6    0    1     16384    95   1.5  100   610  63.3  238
+  46 6e-05    3.685   2.250    1.288   1.736   8.44   21.6    0    0     16384    95   1.7  100   611  63.3  238
+  47 5e-05    3.679   2.244    1.288   1.738   8.28   26.9    0    0     16384    95   1.1  100   612  63.3  236
+  48 4e-05    3.662   2.233    1.287   1.732   8.69   36.7    0    0     16384    95   1.0  100   608  63.3  236
+  49 4e-05    3.625   2.208    1.260   1.698   8.42   34.7    0    0     16384    95   1.6  100   608  63.3  238
+  50 3e-05    3.618   2.204    1.268   1.710   8.55   42.0    0    0     32768    95   1.2  100   608  63.3  237
+  51 2e-05    3.628   2.210    1.261   1.700   8.49   26.6    0    0     32768    95   1.7  100   611  63.3  238
+  52 2e-05    3.599   2.187    1.250   1.684   8.37   33.2    0    0     32768    95   1.1  100   613  63.3  236
+  53 2e-05    3.583   2.175    1.243   1.675   8.47   30.3    0    0     32768    95   1.5  100   613  63.3  237
+  54 1e-05    3.565   2.164    1.249   1.685   8.15   29.5    0    2     16384    96   0.9   99   612  63.3  236
+  55 8e-06    3.569   2.165    1.239   1.673   7.91   29.7    0    0     16384    95   1.2   99   612  63.3  237
+  56 5e-06    3.528   2.137    1.238   1.670   7.98   37.3    0    0     16384    95   1.2   99   611  63.3  237
+  57 3e-06    3.514   2.131    1.234   1.665   7.90   27.3    0    0     16384    95   1.4   99   610  63.3  237
+  58 1e-06    3.510   2.124    1.240   1.673   7.69   26.2    0    0     32768    95   1.3  100   608  63.3  237
+  59 3e-07    3.529   2.138    1.237   1.667   7.69   25.2    0    0     32768    95   1.6  100   607  63.3  238
+  60 4e-08    3.531   2.137    1.237   1.668   7.75   41.0    0    0     32768    95   1.0  100   611  63.3  236
+best (epoch 57) val EPE by true motion: 0-4px 0.499  4-8px 0.774  8-16px 0.947  16-32px 1.695  >32px 11.335
+last (epoch 60) val EPE by true motion: 0-4px 0.497  4-8px 0.785  8-16px 0.959  16-32px 1.696  >32px 11.334
+
+## EVALUATION (best.pt)
+epoch 57  EPE 1.6649  (recorded in training 1.6649, zero flow 11.3214)
+     0-4px: EPE 0.499   44.0% of pixels  pred/true magnitude 1.225
+     4-8px: EPE 0.774   15.1% of pixels  pred/true magnitude 1.011
+    8-16px: EPE 0.947   17.8% of pixels  pred/true magnitude 0.989
+   16-32px: EPE 1.695   15.1% of pixels  pred/true magnitude 0.974
+     >32px: EPE 11.335    8.0% of pixels  pred/true magnitude 0.880
+EPE by iterations: {"2": 3.1937, "4": 1.9873, "6": 1.6649, "8": 1.5596, "12": 1.5192}
+coarse EPE after each iteration (1/4 res): [1.428, 0.885, 0.663, 0.547, 0.479, 0.439]
+per-image EPE: {"p10": 0.433, "p50": 1.082, "p90": 3.624, "p99": 9.289}
+outliers {">1px": 0.1679, ">3px": 0.0746, ">5px": 0.0534}  bias (u, v) [0.0301, 0.0031]
+worst validation images [index, EPE]: [[240, 12.45], [569, 12.25], [381, 11.64], [508, 10.16], [78, 10.08]]
+
+## FULL-SIZE CHAIRS TEST (full-size pixels, full precision)
+native = full-size input; train_scale = squashed to 256x256, then resized back
+Columns: EPE overall, then by true motion; size = pred/true above 32 px (1.0 is correct)
+e5_corr_pyramid final.pt (epoch 60) native: EPE 2.3751  0-4px 0.615  4-8px 1.107  8-16px 1.423  16-32px 2.475  >32px 16.438  size 0.803
+e5_corr_pyramid final.pt (epoch 60) train_scale: EPE 2.4578  0-4px 0.850  4-8px 1.532  8-16px 1.878  16-32px 2.958  >32px 13.434  size 0.832
+e5_corr_pyramid best.pt (epoch 59) native: EPE 2.3647  0-4px 0.608  4-8px 1.078  8-16px 1.421  16-32px 2.470  >32px 16.413  size 0.805
+e5_corr_pyramid best.pt (epoch 59) train_scale: EPE 2.4573  0-4px 0.859  4-8px 1.513  8-16px 1.857  16-32px 2.971  >32px 13.439  size 0.833
+c1_crops final.pt (epoch 60) native: EPE 2.2416  0-4px 0.710  4-8px 1.202  8-16px 1.596  16-32px 2.661  >32px 13.316  size 0.842
+c1_crops final.pt (epoch 60) train_scale: EPE 2.8892  0-4px 1.051  4-8px 1.810  8-16px 2.236  16-32px 3.638  >32px 15.122  size 0.806
+c1_crops best.pt (epoch 59) native: EPE 2.2221  0-4px 0.675  4-8px 1.191  8-16px 1.587  16-32px 2.644  >32px 13.341  size 0.840
+c1_crops best.pt (epoch 59) train_scale: EPE 2.8498  0-4px 1.003  4-8px 1.725  8-16px 2.215  16-32px 3.633  >32px 15.110  size 0.803
+c2_residual_crops final.pt (epoch 60) native: EPE 1.6676  0-4px 0.497  4-8px 0.785  8-16px 0.959  16-32px 1.696  >32px 11.334  size 0.882
+c2_residual_crops final.pt (epoch 60) train_scale: EPE 2.1937  0-4px 0.776  4-8px 1.264  8-16px 1.519  16-32px 2.500  >32px 12.709  size 0.850
+c2_residual_crops best.pt (epoch 57) native: EPE 1.6649  0-4px 0.499  4-8px 0.774  8-16px 0.947  16-32px 1.695  >32px 11.335  size 0.880
+c2_residual_crops best.pt (epoch 57) train_scale: EPE 2.1935  0-4px 0.792  4-8px 1.264  8-16px 1.508  16-32px 2.493  >32px 12.654  size 0.851
+c2_residual_crops (native) VS e5_corr_pyramid (its better input size for each number), final.pt, negative is better: EPE -29.8%  0-4px -19.1%  4-8px -29.1%  8-16px -32.6%  16-32px -31.5%  >32px -15.6%
+  better on 596/640 images
+c2_residual_crops (native) VS c1_crops (its better input size for each number), final.pt, negative is better: EPE -25.6%  0-4px -30.0%  4-8px -34.7%  8-16px -39.9%  16-32px -36.3%  >32px -14.9%
+  better on 613/640 images
+SAME INPUT SIZE, native: c2_residual_crops VS e5_corr_pyramid, final.pt, negative is better: EPE -29.79%  0-4px -19.15%  4-8px -29.10%  8-16px -32.59%  16-32px -31.47%  >32px -31.05%; better on 596/640 images
+SAME INPUT SIZE, train_scale: c2_residual_crops VS e5_corr_pyramid, final.pt, negative is better: EPE -10.75%  0-4px -8.70%  4-8px -17.50%  8-16px -19.12%  16-32px -15.50%  >32px -5.40%; better on 503/640 images
+SAME INPUT SIZE, native: c2_residual_crops VS c1_crops, final.pt, negative is better: EPE -25.61%  0-4px -30.03%  4-8px -34.69%  8-16px -39.92%  16-32px -36.26%  >32px -14.88%; better on 613/640 images
+SAME INPUT SIZE, train_scale: c2_residual_crops VS c1_crops, final.pt, negative is better: EPE -24.07%  0-4px -26.15%  4-8px -30.17%  8-16px -32.09%  16-32px -31.29%  >32px -15.96%; better on 606/640 images
+===== FLOWWW REPORT END =====

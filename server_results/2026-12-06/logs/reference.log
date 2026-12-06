@@ -1,0 +1,4 @@
+e5_corr_pyramid final.pt (epoch 60): native EPE 2.3751, train_scale EPE 2.4578
+e5_corr_pyramid best.pt (epoch 59): native EPE 2.3647, train_scale EPE 2.4573
+c1_crops final.pt (epoch 60): native EPE 2.2416, train_scale EPE 2.8892
+c1_crops best.pt (epoch 59): native EPE 2.2221, train_scale EPE 2.8498
