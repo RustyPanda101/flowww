@@ -1,0 +1,147 @@
+# Project-specific folders to ignore
+runs/
+dia_images/
+Inference-output/
+Validation-images/
+train-histogram/
+
+# Track folder, ignore all contents
+models/*
+!models/.gitkeep
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IPython
+profile_default/
+ipython_config.py
+
+# Logs
+*.log
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+
+# Type checker
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
+
+# Data files (optional - remove if you want to track data)
+data/
+datasets/
+
+# Model files (optional)
+# (blanket "models/" removed: it cancelled the !models/.gitkeep exception above)
+*.h5
+*.pt
+*.pth
+
+# Temporary files
+*.tmp
+*.bak
+
+# Notebook outputs (optional, if stripping outputs separately)
+*.nbconvert.ipynb
+
+# Build artifacts
+*.out
+*.err
+
+# Local config
+config.local.py
+
+# Coverage reports
+coverage.xml
+
+# SQLite
+*.sqlite3
+
+# Cache directories
+.cache/
+
+
+# System / local
+.config/
+.local/
+.jupyter/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Models / weights
+*.pt
+*.pth
+*.h5
+
+# Logs / outputs
+# (removed global "*.jpg": it silently untracked every JPEG asset)
+
+# OS
+.DS_Store
+
+
+# Archives / local backups
+*.zip
+
+# Keep server run metrics and logs (checkpoints stay ignored via *.pt)
+!server_results/**/runs/
+!server_results/**/*.log
