@@ -1,0 +1,2 @@
+c3_four_levels final.pt (epoch 60): native EPE 1.6428, train_scale EPE 2.2347
+c3_four_levels best.pt (epoch 59): native EPE 1.6377, train_scale EPE 2.2377

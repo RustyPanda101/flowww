@@ -1,0 +1,4 @@
+  {'batch_size': 48, 'channels_last': False, 'img_per_s': 68.0526177472236, 'peak_gb': 73.144467456}
+  {'batch_size': 48, 'channels_last': True, 'img_per_s': 74.53481882489487, 'peak_gb': 70.982303744}
+Using batch 48, lr 3.67e-04, channels_last True, 26 workers x 4 batches
+Estimated training time for all 60 epochs: 5.0 h at 75 img/s. Data loading and validation add to this.

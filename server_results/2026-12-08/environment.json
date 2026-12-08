@@ -1,0 +1,20 @@
+{
+  "python": "3.10.22",
+  "cpus": 28,
+  "ram_gb": 322,
+  "shm_free_gb": 161.1,
+  "disk_free_gb": 63,
+  "nvidia_smi": [
+    "NVIDIA H200",
+    "143771",
+    "595.58.03"
+  ],
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "cudnn": 91900,
+  "numpy": "2.2.6",
+  "cv2": "5.1.0",
+  "cuda_available": true,
+  "gpu": "NVIDIA H200",
+  "gpu_gb": 150.1
+}

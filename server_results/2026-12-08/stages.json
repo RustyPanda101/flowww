@@ -1,0 +1,46 @@
+{
+  "run_name": "c3_four_levels",
+  "stages": [
+    {
+      "name": "environment",
+      "status": "ok",
+      "seconds": 1.8818724155426025
+    },
+    {
+      "name": "dataset",
+      "status": "ok",
+      "seconds": 2.654845714569092
+    },
+    {
+      "name": "reference",
+      "status": "ok",
+      "seconds": 32.914952993392944
+    },
+    {
+      "name": "tune",
+      "status": "ok",
+      "seconds": 47.414916038513184
+    },
+    {
+      "name": "train",
+      "status": "ok",
+      "seconds": 18532.715787649155
+    },
+    {
+      "name": "evaluate",
+      "status": "ok",
+      "seconds": 33.17427206039429
+    },
+    {
+      "name": "compare",
+      "status": "ok",
+      "seconds": 12.692049980163574
+    },
+    {
+      "name": "iterations",
+      "status": "ok",
+      "seconds": 63.2626519203186
+    }
+  ],
+  "notes": []
+}

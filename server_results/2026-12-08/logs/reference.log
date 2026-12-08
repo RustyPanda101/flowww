@@ -1,0 +1,6 @@
+c2_residual_crops final.pt (epoch 60): native EPE 1.6676, train_scale EPE 2.1937
+c2_residual_crops best.pt (epoch 57): native EPE 1.6649, train_scale EPE 2.1935
+c1_crops final.pt (epoch 60): native EPE 2.2416, train_scale EPE 2.8892
+c1_crops best.pt (epoch 59): native EPE 2.2221, train_scale EPE 2.8498
+e5_corr_pyramid final.pt (epoch 60): native EPE 2.3751, train_scale EPE 2.4578
+e5_corr_pyramid best.pt (epoch 59): native EPE 2.3647, train_scale EPE 2.4573

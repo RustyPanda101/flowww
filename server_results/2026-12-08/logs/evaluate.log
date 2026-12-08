@@ -1,0 +1,13 @@
+Found 22,872 triplets in /home/flowww_run/data/FlyingChairs_release/data
+best.pt (epoch 59):
+EPE 1.6377 px over 125,829,120 pixels
+  |flow|     0-4 px : EPE  0.4880   (43.99% of pixels)
+  |flow|     4-8 px : EPE  0.7690   (15.15% of pixels)
+  |flow|    8-16 px : EPE  0.9550   (17.78% of pixels)
+  |flow|   16-32 px : EPE  1.7238   (15.11% of pixels)
+  |flow|     >32 px : EPE 10.9947   ( 7.97% of pixels)
+   2 iterations: EPE 3.1959
+   4 iterations: EPE 1.9488
+   6 iterations: EPE 1.6377
+   8 iterations: EPE 1.5385
+  12 iterations: EPE 1.5069

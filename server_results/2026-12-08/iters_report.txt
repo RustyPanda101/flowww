@@ -1,0 +1,37 @@
+final.pt (epoch 60): 6: 1.6428, 8: 1.5438, 12: 1.5115, 16: 1.5213
+best.pt (epoch 59): 6: 1.6377, 8: 1.5385, 12: 1.5068, 16: 1.5205
+final.pt (epoch 60): 6: 1.6676, 8: 1.5633, 12: 1.5192, 16: 1.5281
+best.pt (epoch 57): 6: 1.6649, 8: 1.5597, 12: 1.5192, 16: 1.5311
+[iterations] ok in 63s
+===== FLOWWW PAIR ITERATION REPORT START | c3_four_levels VS c2_residual_crops | code 7adb734df7e9 | 2026-12-08 13:17 =====
+iterations   ok               63s
+
+Full-size FlyingChairs validation, native input, fp32, full-size pixels, final.pt unless stated.
+
+## c3_four_levels final.pt (epoch 60, trained with 6 iterations, input [384, 512])
+iters      EPE      0-4      4-8     8-16    16-32      >32  size>32  ms/pair nonfinite
+    6   1.6428    0.486    0.768    0.954    1.723   11.071    0.885     5.11         0
+    8   1.5438    0.462    0.742    0.913    1.618   10.304    0.886     6.40         0
+   12   1.5115    0.452    0.745    0.904    1.593   10.021    0.882     8.98         0
+   16   1.5213    0.451    0.749    0.912    1.622   10.066    0.878    11.56         0
+Against 6 iterations (two-decimal %, negative is better):
+   8: EPE -6.03%  0-4 -4.96%  4-8 -3.38%  8-16 -4.28%  16-32 -6.15%  >32 -6.93%; better on 560/640 images; QUALIFIES
+  12: EPE -7.99%  0-4 -7.13%  4-8 -3.01%  8-16 -5.29%  16-32 -7.59%  >32 -9.49%; better on 479/640 images; QUALIFIES
+  16: EPE -7.39%  0-4 -7.39%  4-8 -2.38%  8-16 -4.43%  16-32 -5.86%  >32 -9.08%; better on 406/640 images; QUALIFIES
+Count rule (final.pt): 12 iterations; best.pt would give 12 (reported only)
+
+## c2_residual_crops final.pt (epoch 60, trained with 6 iterations, input [384, 512])
+iters      EPE      0-4      4-8     8-16    16-32      >32  size>32  ms/pair nonfinite
+    6   1.6676    0.497    0.785    0.959    1.696   11.334    0.882     4.75         0
+    8   1.5633    0.476    0.765    0.928    1.593   10.440    0.888     5.93         0
+   12   1.5192    0.476    0.758    0.924    1.558    9.976    0.892     8.27         0
+   16   1.5281    0.491    0.764    0.941    1.579    9.917    0.892    10.61         0
+Against 6 iterations (two-decimal %, negative is better):
+   8: EPE -6.26%  0-4 -4.11%  4-8 -2.55%  8-16 -3.19%  16-32 -6.09%  >32 -7.89%; better on 535/640 images; QUALIFIES
+  12: EPE -8.90%  0-4 -4.17%  4-8 -3.43%  8-16 -3.59%  16-32 -8.15%  >32 -11.98%; better on 495/640 images; QUALIFIES
+  16: EPE -8.37%  0-4 -1.13%  4-8 -2.75%  8-16 -1.89%  16-32 -6.87%  >32 -12.50%; better on 411/640 images; QUALIFIES
+Count rule (final.pt): 12 iterations; best.pt would give 12 (reported only)
+
+SAME COUNT 6: c3_four_levels VS c2_residual_crops, final.pt, negative is better: EPE -1.49%  0-4px -2.09%  4-8px -2.22%  8-16px -0.51%  16-32px +1.63%  >32px -2.32%; better on 352/640 images
+SAME COUNT 12: c3_four_levels VS c2_residual_crops, final.pt, negative is better: EPE -0.50%  0-4px -5.11%  4-8px -1.80%  8-16px -2.25%  16-32px +2.25%  >32px +0.44%; better on 333/640 images
+===== FLOWWW PAIR ITERATION REPORT END =====
