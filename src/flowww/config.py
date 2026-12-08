@@ -158,6 +158,11 @@ PRESETS: dict[str, dict] = {
     "c2_residual_crops": {"name": "c2_residual_crops", "corr_levels": 3,
                           "seq_weight": 1.0, "residual_flow": True,
                           "crop_size": (368, 496)},
+    # C2 with a fourth correlation level (about +-128 px per lookup). The 368x496 crop
+    # is not divisible by 32, so the pyramid pads its 92x124 features to 96x128.
+    "c3_four_levels":    {"name": "c3_four_levels", "corr_levels": 4,
+                          "seq_weight": 1.0, "residual_flow": True,
+                          "crop_size": (368, 496)},
 }
 
 

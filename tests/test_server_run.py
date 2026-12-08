@@ -440,7 +440,7 @@ def _settings(site, work_dir, **overrides):
     fields = dict(resolution=64, base_ch=8, max_disp=2, n_iters=2, batch_size=4,
                   num_workers=2, device=device, **overrides)
     return ("EXPERIMENT, RUN_NAME = 'baseline', 's0_reference'\n"
-            "BATCHES, COMPARE = (4,), []\n"
+            "BATCHES, COMPARE, ITER_AGAINST = (4,), [], None\n"
             f"WORK_DIR = {str(work_dir)!r}\nEPOCHS = 2\nREQUIRE_GPU = False\n"
             f"OVERRIDES = {fields!r}\n"
             f"DATASET = dict(url='{site[0]}/chairs.zip', expected={N}, "
@@ -483,5 +483,5 @@ def test_run_all_still_reports_when_the_code_is_missing(site, tmp_path, monkeypa
     folder.mkdir(parents=True)
     _run_notebook(_settings(site, tmp_path / "work"), folder, monkeypatch)
     report = capsys.readouterr().out.split("REPORT START")[1]
-    assert "Put flowww_residual_code.tar.gz next to this notebook" in report
+    assert "Put flowww_c3_code.tar.gz next to this notebook" in report
     assert "REPORT END" in report

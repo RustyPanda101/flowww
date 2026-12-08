@@ -211,3 +211,94 @@ def build_iteration_report(work_dir: str, run_name: str) -> str:
         out.append("\nNO RESULTS from this session. See the stages above.")
     out.append("===== FLOWWW ITERATION REPORT END =====")
     return "\n".join(out)
+
+
+# --- two runs at the same count -------------------------------------------------
+
+def compare_runs(new: dict, old: dict, count: int) -> dict:
+    """Compare two runs' ``check_counts`` results (``final.pt``) at the same count.
+
+    Percentages are two-decimal, negative is better; a win is a strictly lower
+    per-image EPE. Fails if either run lacks the count or they scored different images.
+    """
+    key = str(count)
+    a, b = new["final"]["counts"].get(key), old["final"]["counts"].get(key)
+    if a is None or b is None:
+        raise KeyError(f"both runs need a score at {count} iterations")
+    if len(a["per_image"]) != len(b["per_image"]):
+        raise ValueError(f"the runs scored {len(a['per_image'])} and "
+                         f"{len(b['per_image'])} images")
+    groups = {g: _pct(a["stratified"][g]["epe"], b["stratified"][g]["epe"])
+              for g in b["stratified"] if b["stratified"][g]["pixels"]}
+    return {"change": _pct(a["epe"], b["epe"]), "groups": groups,
+            "wins": sum(x < y for x, y in zip(a["per_image"], b["per_image"])),
+            "images": len(b["per_image"])}
+
+
+def _pair_dir(work_dir: str, new_run: str) -> str:
+    return os.path.join(work_dir, f"iters_{new_run}")
+
+
+def check_pair(work_dir: str, new_run: str, old_run: str, data: dict,
+               counts=CANDIDATES, **options) -> dict:
+    """Score both runs at every count. Writes only to ``work_dir/iters_<new_run>/``."""
+    for name in (new_run, old_run):            # check both before scoring either
+        for which in ("final", "best"):
+            find_checkpoint(os.path.join(work_dir, "runs", name, f"{which}.pt"))
+    out_dir = _pair_dir(work_dir, new_run)
+    os.makedirs(out_dir, exist_ok=True)
+    return {name: check_counts(os.path.join(work_dir, "runs", name), data,
+                               os.path.join(out_dir, f"{name}.json"), counts, **options)
+            for name in (new_run, old_run)}
+
+
+def build_pair_report(work_dir: str, new_run: str, old_run: str,
+                      counts=(6, 12)) -> str:
+    """Both runs' iteration tables and a same-count comparison at each of ``counts``.
+
+    Reads the ``iterations`` stage from ``work_dir/stages.json``; prints no verdict.
+    """
+    state = _load(os.path.join(work_dir, "stages.json")) or {"stages": [], "notes": []}
+    stage = next((s for s in state["stages"] if s["name"] == "iterations"), None)
+    out = [f"===== FLOWWW PAIR ITERATION REPORT START | {new_run} VS {old_run} | "
+           f"code {code_hash()} | {time.strftime('%Y-%m-%d %H:%M')} ====="]
+    if stage is None:
+        out.append("iterations: not run in this session")
+    else:
+        out.append(f"{stage['name']:<12} {stage['status']:<12} {stage['seconds']:6.0f}s  "
+                   f"{stage.get('error', '').split(chr(10))[0]}")
+        if stage["status"] in ("failed", "interrupted", "running"):
+            log = _read(os.path.join(work_dir, "logs", "iterations.log")) or ""
+            out += ["\n## TRACEBACK (iterations)", _tail(stage.get("traceback", "none"), 60),
+                    "\n## LAST LOG LINES (iterations)", _tail(log, 30)]
+
+    folder = _pair_dir(work_dir, new_run)
+    results = ({n: _load(os.path.join(folder, f"{n}.json")) for n in (new_run, old_run)}
+               if stage and stage["status"] == "ok" else {})
+    if results and all(results.values()):
+        out.append("\nFull-size FlyingChairs validation, native input, fp32, full-size "
+                   "pixels, final.pt unless stated.")
+        for name, r in results.items():
+            f = r["final"]
+            out.append(f"\n## {name} final.pt (epoch {f['epoch']}, trained with "
+                       f"{f['trained_iterations']} iterations, input {f['input_hw']})")
+            out += _table(f)
+            d, b = decide(f), decide(r["best"])
+            out.append(f"Count rule (final.pt): {d['chosen']} iterations; "
+                       f"best.pt would give {b['chosen']} (reported only)")
+        out.append("")
+        new, old = results[new_run], results[old_run]
+        for n in counts:
+            try:
+                c = compare_runs(new, old, n)
+            except (KeyError, ValueError) as exc:
+                out.append(f"SAME COUNT {n}: not available ({exc})")
+                continue
+            groups = "  ".join(f"{g}px {v:+.2f}%" for g, v in c["groups"].items())
+            out.append(f"SAME COUNT {n}: {new_run} VS {old_run}, final.pt, negative is "
+                       f"better: EPE {c['change']:+.2f}%  {groups}; better on "
+                       f"{c['wins']}/{c['images']} images")
+    else:
+        out.append("\nNO RESULTS from this session. See the stage above.")
+    out.append("===== FLOWWW PAIR ITERATION REPORT END =====")
+    return "\n".join(out)
