@@ -1,6 +1,6 @@
 """Loss functions.
 
-Ported from ``Notebooks/optical_flow.ipynb`` cells 37-48 with two confirmed bugs
+Ported from the original notebook (commit ``5c6674b``) with two confirmed bugs
 fixed:
 
 * ``photometric_loss`` compared ``warp(img2, flow)`` against **img2**, so it was

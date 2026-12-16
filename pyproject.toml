@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "flowww"
 version = "0.2.0"
 description = "RAFT-inspired dense optical flow network"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "torch",
@@ -17,6 +19,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/RustyPanda101/flowww"
 
 [tool.setuptools.packages.find]
 where = ["src"]

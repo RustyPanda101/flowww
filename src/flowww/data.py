@@ -1,6 +1,6 @@
 """Dataset, .flo reading and augmentation.
 
-Ported from ``Notebooks/optical_flow.ipynb`` cells 13-19. Baseline behaviour is
+Ported from the original notebook (commit ``5c6674b``). Baseline behaviour is
 preserved by default; RAFT-style augmentations (experiment E7) are opt-in and
 default to off.
 """

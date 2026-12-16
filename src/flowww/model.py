@@ -1,6 +1,6 @@
 """Model definition.
 
-Ported verbatim in behaviour from ``Notebooks/optical_flow.ipynb`` cells 22-34.
+Ported verbatim in behaviour from the original notebook (commit ``5c6674b``).
 The topology is deliberately unchanged from the trained baseline:
 
     shared encoder -> cost volume -> cost-volume encoder
@@ -108,9 +108,15 @@ class CostVolume(nn.Module):
     L2-normalises both inputs so each correlation is a cosine similarity, then
     takes dot products over a ``(2*max_disp+1)^2`` displacement window.
 
-    With ``levels > 1`` the volume is built at multiple scales by average-pooling
-    the *second* feature map, widening the effective search range at constant
-    per-level cost (experiment E5). ``levels=1`` reproduces the baseline.
+    With ``levels > 1`` the volume is built at multiple scales, widening the
+    effective search range at constant per-level cost (experiment E5).
+    ``levels=1`` reproduces the baseline.
+
+    Both maps shrink at each extra level: f2 by average pooling, f1 by bilinear
+    sampling. RAFT differs, keeping f1 at full resolution and pooling only f2's side.
+    From the third level the two filters also differ, because bilinear sampling
+    without antialiasing reads only the middle 2x2 of each 4x4 block. Changing
+    either would need a retrain, since the reported results use this design.
 
     Output: ``[B, levels * (2*max_disp+1)^2, H, W]``.
     """

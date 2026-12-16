@@ -1,142 +1,168 @@
-# flowww
+# Flowww
 
-Deep learning-based optical flow model for estimating dense motion between video frames.
+A 4.46M-parameter optical flow network in PyTorch, inspired by [RAFT](https://arxiv.org/abs/2003.12039). It takes two video frames and predicts how far every pixel moves between them.
 
-> **Status:** Early development. The architecture, training pipeline, and evaluation setup are still evolving.
+Trained only on the synthetic FlyingChairs dataset, it reaches an end-point error (EPE) of **2.91 px on Sintel clean** and **4.26 px on Sintel final**, with no fine-tuning.
 
-## Overview
+## Results
 
-`flowww` is a lightweight optical flow network designed to estimate dense pixel motion between two consecutive video frames.
+EPE is the average distance in pixels between predicted and true motion. Lower is better. Every model below was trained on FlyingChairs only and tested on the Sintel training set (1,041 pairs).
 
-The project combines:
-- an image encoder for hierarchical feature extraction,
-- a correlation / cost-volume module for matching features,
-- a ConvGRU-based iterative refinement loop,
-- a multi-scale decoder for flow prediction at multiple resolutions,
-- training losses including EPE, smoothness, gradient consistency, and photometric warping loss.
+| Model | Sintel clean | Sintel final | Source of the numbers |
+| --- | --- | --- | --- |
+| PWC-Net | 3.33 | 4.59 | [Sun et al., 2018](https://arxiv.org/abs/1809.05571) |
+| PWC-Net, 3.2M iterations | 2.99 | 4.21 | [Sun et al., 2022](https://arxiv.org/abs/2203.10712) |
+| **Flowww (C2, 12 steps)** | **2.91** | **4.26** | [`server_results`](server_results/2026-12-06/sintel/report.txt) |
+| RAFT, 0.2M iterations | 2.64 | 4.04 | [Sun et al., 2022](https://arxiv.org/abs/2203.10712) |
+| RAFT | 2.27 | 3.76 | [AutoFlow, 2021](https://arxiv.org/abs/2104.14544) |
+| RAFT | 2.26 | 4.51 | [Wälchli and Favaro, 2021](https://arxiv.org/abs/2104.02615) |
 
-The current model has approximately **4.25M parameters**.
+Flowww beats the original PWC-Net on both passes. RAFT is better on clean in every source. On final, published RAFT numbers vary from 3.76 to 4.51, so Flowww is ahead of one and behind two.
 
-For the most detailed architecture walkthrough, refer to `Notebooks/optical_flow.ipynb`.
+On the 640 official FlyingChairs validation pairs, EPE is 1.67 with 6 refinement steps and 1.52 with 12.
 
-## Key Features
+## How it works
 
-- Dense optical flow estimation for frame pairs
-- RAFT-inspired iterative refinement
-- Cost-volume construction over local displacements
-- ConvGRU-based recurrent update block
-- Multi-scale supervision
-- Photometric loss with warping
-- Edge-aware smoothness regularization
-- Training and validation utilities
-- Visualization helpers for flow maps, histograms, and inference outputs
-
-## Architecture
-
-At a high level, the model follows this pipeline:
-
-1. **Encoder** extracts multi-scale features from both input frames.
-2. **Cost Volume** computes local feature correlations between the two feature maps.
-3. **Cost Volume Encoder** compresses the correlation tensor.
-4. **ConvGRU** iteratively refines a coarse flow estimate.
-5. **Decoder** upsamples the hidden state and predicts flow at multiple scales.
-
-### Main Components
-
-- **Residual Blocks** for feature refinement
-- **Encoder** with early downsampling and skip connections
-- **CostVolume** for local matching
-- **ConvGRUCell** for iterative updates
-- **FlowDecoder** for multi-scale flow outputs
-- **AttentionGate** for skip/context fusion
-- **Warping utilities** for photometric supervision
-
-## Repository Structure
-
-```text
-flowww/
-├── configs/              # Configuration files
-├── Notebooks/            # Notebook for architecture and experimentation
-├── scripts/              # Training entry points
-├── src/                  # Dataset, model, loss, and visualization code
-├── models/               # Saved model checkpoints
-└── requirements.txt
-````
-
-## Requirements
-
-Install the Python dependencies:
-
-```bash
-pip install -r requirements.txt
+```mermaid
+flowchart TD
+    A["Frame 1 and frame 2"] --> B["Shared encoder<br/>192 channels at 1/4 resolution"]
+    B --> L
+    subgraph L["Refinement loop: 6 steps in training, 12 at inference"]
+        W["Warp frame-2 features<br/>by the running flow"] --> C["Local correlation<br/>9 x 9 window at 3 scales"]
+        C --> G["ConvGRU"]
+        G --> F["Add the predicted update<br/>to the running flow"]
+        F --> W
+    end
+    F -- "running flow" --> D["Decoder with frame-1 skip connections"]
+    G -- "final state" --> D
+    D --> O["Flow = enlarged running flow + learned correction"]
 ```
 
-## Dataset
+- **Local correlation, not all pairs.** At 1/4 resolution, RAFT-style all-pairs matching would need about 604 MB for one 384x512 pair. The local volume needs about 12 MB. The cost is reach: at most ±64 px per step.
+- **Warping before matching.** Each step removes the motion found so far, so a small window only has to find what is left.
+- **Residual output.** The decoder corrects the running flow instead of rebuilding it, which is what lets extra steps help.
 
-The current training setup uses a triplet-based dataset format:
-- `img1`
-- `img2`
-- `flow`
-Samples are resized to a fixed resolution, and the flow fields are scaled accordingly.
+The model is in [`src/flowww/model.py`](src/flowww/model.py). The flow direction rule used everywhere is in [`src/flowww/ops.py`](src/flowww/ops.py): `warp(img2, flow) ≈ img1`.
 
-## Training
+## Experiments
 
-Training logic is implemented in `scripts/train.py` and prototyped in `Notebooks/optical_flow.ipynb`.
+Each run tested a fix for a measured failure. Sintel numbers use 6 steps at full size. "Large motion" is predicted motion divided by true motion above 40 px on the clean pass, where 100% is ideal.
 
-The pipeline includes:
+| Run | Change | Clean | Final | Large motion |
+| --- | --- | --- | --- | --- |
+| S0 | Baseline: one correlation scale, frames squashed to 256x256 | 5.96 | 6.92 | 56% |
+| E2 | S0 + a loss on every refinement step (weight 0.1) | 5.97 | 6.85 | 58% |
+| E5 | E2 + three correlation scales | 5.26 | 6.29 | 59% |
+| R1 | E5 + residual output, step-loss weight 1.0 | 5.28 | 6.05 | 53% |
+| C1 | E5 + crops that keep the aspect ratio | 3.78 | 5.09 | 78% |
+| **C2** | C1 + residual output, step-loss weight 1.0 | **3.65** | **4.83** | 76% |
 
-- mixed precision training,
-- AdamW optimization,
-- OneCycleLR scheduling,
-- gradient clipping,
-- multi-scale loss,
-- photometric loss on finer scales.
+A fourth correlation scale (C3) improved FlyingChairs EPE by only 0.5% at 12 steps, so it was not adopted or tested on Sintel.
 
-## Inference
+**Main finding.** The early models trained on shrunken frames and then underestimated motion at full size. Training on crops fixed most of that. Part of the gain from S0 to C2 is therefore a better match between training and test scale: when the input is shrunk to suit the early models, the clean EPE gap is 4.12 to 3.05 (26%), against 5.96 to 3.65 (39%) at full size.
 
-Average Endpoint Error (EPE): **1.33** on inference samples
+![Sintel clean error by number of refinement steps](docs/iterations.png)
 
-### Combined Visualization
+**Choosing 12 steps.** The count was picked on FlyingChairs validation with a rule set before the results ([`iters.py`](src/flowww/iters.py)). Sixteen steps scores slightly better on Sintel clean (2.84), but choosing it would mean tuning on the test data.
 
-![Demo](docs/demo.gif)
+All reports, logs and raw numbers are in [`server_results/`](server_results/).
 
-This visualization summarizes model predictions, error signals, and flow characteristics in a single view.
+## Quick start
 
----
+Needs Python 3.10 or newer.
 
-### Flow Direction (Quiver Plot)
+```bash
+git clone https://github.com/RustyPanda101/flowww.git
+cd flowww
+pip install -e ".[dev]"
+pytest
+```
 
-<p align="center">
-  <img src="docs/quiver.png" width="600"/>
-</p>
+### Get the data
 
-The quiver plot represents flow vectors (direction + magnitude) at sampled points.
+This downloads FlyingChairs (33 GB), unzips it (63 GB) and checks it. It resumes if interrupted.
 
----
+```bash
+python -c "from flowww.prepare import prepare_dataset; prepare_dataset('data')"
+```
 
-### Flow Components (U/V Maps)
+### Train
 
-<p align="center">
-  <img src="docs/uv.png" width="700"/>
-</p>
+These are the settings of the final model. It took about three hours on one NVIDIA H200.
 
-- **U (horizontal displacement)**
-- **V (vertical displacement)**
+```bash
+python -m flowww.train --preset c2_residual_crops \
+  --data-root data/FlyingChairs_release \
+  --split-file data/FlyingChairs_train_val.txt \
+  --batch-size 48 --lr 3.674e-4 --channels-last true
+```
 
-These maps visualize the raw flow components learned by the model.
+Checkpoints are saved in `runs/c2_residual_crops/`. Every setting in [`config.py`](src/flowww/config.py) is also a command-line option.
 
----
+### Evaluate
 
-### Interpretation
+```bash
+python -m flowww.evaluate --checkpoint runs/c2_residual_crops/best.pt \
+  --data-root data/FlyingChairs_release \
+  --split-file data/FlyingChairs_train_val.txt \
+  --iter-sweep 6,8,12,16
+```
 
-- Smooth regions → consistent motion  
-- Sharp transitions → motion boundaries / object edges  
-- Noise/artifacts → areas for further model improvement  
+For Sintel, run [`Notebooks/sintel_test.ipynb`](Notebooks/sintel_test.ipynb), which also downloads the data (5.6 GB).
 
-## Notes
-- This project is still under active development.
-- Architecture and training settings may change as the model is refined.
-- The notebook is the best reference for the latest implementation details.
+### Predict flow for two images
+
+Trained weights are not included in this repository, so train a model first.
+
+```python
+import cv2
+from flowww.evaluate import load_for_eval
+from flowww.inference import frame_size, predict_flow, preprocess_frame
+from flowww.viz import flow_to_color
+
+checkpoint = "runs/c2_residual_crops/best.pt"
+model, _, _ = load_for_eval(checkpoint, "cpu")        # or "cuda"
+
+frames = [cv2.imread(p) for p in ("frame1.png", "frame2.png")]
+size = frame_size(checkpoint, *frames[0].shape[:2])   # keeps the aspect ratio
+img1, img2 = (preprocess_frame(f, size) for f in frames)
+
+flow = predict_flow(model, img1, img2, n_iters=12)    # [1, 2, H, W], in pixels
+picture = flow_to_color(flow[0].permute(1, 2, 0).numpy())
+cv2.imwrite("flow.png", picture[..., ::-1])
+```
+
+For video, see [`Notebooks/inference_test.ipynb`](Notebooks/inference_test.ipynb).
+
+## Demo
+
+![Flow, motion size and reconstruction error on a street video](docs/demo.gif)
+
+This clip comes from the first version of the model, not C2. It shows the input frames, the predicted flow, the size of the motion and the reconstruction error.
+
+## Limits
+
+- **Hidden pixels.** On Sintel clean at 6 steps, error is 24.3 px where a pixel is hidden in the second frame, against 2.0 px where it is visible.
+- **Fast motion.** Error is 27.7 px on pixels that move more than 40 px.
+- **No real-world benchmark.** The model has seen only synthetic training data and has not been tested on KITTI.
+- **Speed.** 12 steps take 8.3 ms per 384x512 pair on an H200, measured in batches of 16. Single-frame and edge-device speed are not measured.
+- **One seed per run.** Differences of 1–2% between runs may be noise. R1 and C2 also changed the output design and the step-loss weight together, so those two effects are not separated.
+
+## Repository layout
+
+```text
+src/flowww/       model, losses, data, training and evaluation
+Notebooks/        drivers for training, step-count selection, Sintel and video
+tests/            test suite
+server_results/   reports and raw numbers for every run
+scripts/          code that draws the chart above
+docs/             images
+```
+
+## Credits
+
+The recurrent refinement and per-step loss follow [RAFT](https://arxiv.org/abs/2003.12039) (Teed and Deng, 2020). Training uses [FlyingChairs](https://lmb.informatik.uni-freiburg.de/resources/datasets/FlyingChairs.en.html) and evaluation uses [MPI Sintel](http://sintel.is.tue.mpg.de/). FlyingChairs is for non-commercial research only, so check both datasets' terms before using them or any weights trained on them.
 
 ## License
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+[MIT](LICENSE)

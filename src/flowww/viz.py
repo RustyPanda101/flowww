@@ -1,6 +1,6 @@
 """Visualisation helpers.
 
-Ported from ``Notebooks/optical_flow.ipynb`` cell 46. Output directories are
+Ported from the original notebook (commit ``5c6674b``). Output directories are
 explicit parameters rather than hard-coded relative paths.
 """
 
