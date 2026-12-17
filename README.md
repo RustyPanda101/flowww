@@ -78,6 +78,18 @@ pip install -e ".[dev]"
 pytest
 ```
 
+### Get the trained weights
+
+[`best.pt`](https://github.com/RustyPanda101/flowww/releases/download/v0.8.0/best.pt) (54 MB) is the C2 checkpoint behind the Sintel numbers above. It is attached to the [v0.8.0 release](https://github.com/RustyPanda101/flowww/releases/tag/v0.8.0). Save it where the commands below expect it:
+
+```bash
+mkdir -p runs/c2_residual_crops
+curl -L -o runs/c2_residual_crops/best.pt https://github.com/RustyPanda101/flowww/releases/download/v0.8.0/best.pt
+sha256sum runs/c2_residual_crops/best.pt   # starts with 6eb9275623ab
+```
+
+The weights were trained on FlyingChairs, so use them for non-commercial research only.
+
 ### Get the data
 
 This downloads FlyingChairs (33 GB), unzips it (63 GB) and checks it. It resumes if interrupted.
@@ -88,7 +100,7 @@ python -c "from flowww.prepare import prepare_dataset; prepare_dataset('data')"
 
 ### Train
 
-These are the settings of the final model. It took about three hours on one NVIDIA H200.
+These are the settings of the final model. It took about four hours on one NVIDIA H200.
 
 ```bash
 python -m flowww.train --preset c2_residual_crops \
@@ -112,7 +124,7 @@ For Sintel, run [`Notebooks/sintel_test.ipynb`](Notebooks/sintel_test.ipynb), wh
 
 ### Predict flow for two images
 
-Trained weights are not included in this repository, so train a model first.
+This uses the weights from [Get the trained weights](#get-the-trained-weights), or your own after training.
 
 ```python
 import cv2
@@ -132,7 +144,7 @@ picture = flow_to_color(flow[0].permute(1, 2, 0).numpy())
 cv2.imwrite("flow.png", picture[..., ::-1])
 ```
 
-For video, see [`Notebooks/inference_test.ipynb`](Notebooks/inference_test.ipynb).
+For video, see [`Notebooks/inference_test.ipynb`](Notebooks/inference_test.ipynb). To draw C2's results on Sintel, open [`Notebooks/visualise.ipynb`](Notebooks/visualise.ipynb), which runs on a free Colab GPU.
 
 ## Demo
 
@@ -152,7 +164,7 @@ This clip comes from the first version of the model, not C2. It shows the input 
 
 ```text
 src/flowww/       model, losses, data, training and evaluation
-Notebooks/        drivers for training, step-count selection, Sintel and video
+Notebooks/        drivers for training, step-count selection, Sintel, video and figures
 tests/            test suite
 server_results/   reports and raw numbers for every run
 scripts/          code that draws the chart above
