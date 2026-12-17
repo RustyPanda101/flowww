@@ -16,8 +16,6 @@ import urllib.request
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
-import torch
-
 from .data import FlyingChairsDataset, discover_triplets, split_triplets
 from .ops import warp
 from .runtime import available_cpus

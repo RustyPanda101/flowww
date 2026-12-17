@@ -16,7 +16,6 @@ discovered on the GPU box instead of here.
 from __future__ import annotations
 
 import json
-import os
 import struct
 
 import cv2

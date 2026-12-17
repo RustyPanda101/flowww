@@ -19,7 +19,7 @@ from flowww.engine import set_seed, train_step
 from flowww.evaluate import load_for_eval
 from flowww.model import OpticalFlowNet
 from flowww.ops import resize_flow
-from test_server_run import (N, _config, _run_notebook, _settings,  # noqa: F401
+from test_server_run import (_config, _run_notebook, _settings,  # noqa: F401
                              REPO, data, site)
 
 BASELINE_PARAMS = 4_245_064
