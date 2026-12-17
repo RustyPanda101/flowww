@@ -4,6 +4,10 @@ A 4.46M-parameter optical flow network in PyTorch, inspired by [RAFT](https://ar
 
 Trained only on the synthetic FlyingChairs dataset, it reaches an end-point error (EPE) of **2.91 px on Sintel clean** and **4.26 px on Sintel final**, with no fine-tuning.
 
+![Flowww on Sintel market_2: input frame, true motion, predicted motion and error](docs/demo.gif)
+
+*Sintel `market_2`, final pass, 12 steps. Top: the input frame and the true motion. Bottom: Flowww's prediction and its error. Colours are explained [below](#what-it-looks-like).*
+
 ## Results
 
 EPE is the average distance in pixels between predicted and true motion. Lower is better. Every model below was trained on FlyingChairs only and tested on the Sintel training set (1,041 pairs).
@@ -20,6 +24,20 @@ EPE is the average distance in pixels between predicted and true motion. Lower i
 Flowww beats the original PWC-Net on both passes. RAFT is better on clean in every source. On final, published RAFT numbers vary from 3.76 to 4.51, so Flowww is ahead of one and behind two.
 
 On the 640 official FlyingChairs validation pairs, EPE is 1.67 with 6 refinement steps and 1.52 with 12.
+
+### What it looks like
+
+Six Sintel scenes on the clean pass, 12 steps. The model never trained on Sintel.
+
+![First frame, true motion, predicted motion and error for six Sintel scenes](docs/gallery.png)
+
+Most of these pairs match closely. `temple_2` is a clear failure: motion there reaches 312 px, and the model (C2) mostly misses the dragon's wing. Thin objects can be lost too, such as the pole in `bamboo_2`.
+
+![Colour keys for motion and error](docs/colour_keys.png)
+
+In the motion images, colour shows direction and stronger colour means faster, on one scale per row. In the error images, blue is accurate, and yellow to red is off by more than 3 px and 5% of the true motion.
+
+[`Notebooks/visualise.ipynb`](Notebooks/visualise.ipynb) draws these figures and runs on a free Colab GPU.
 
 ## How it works
 
@@ -144,13 +162,7 @@ picture = flow_to_color(flow[0].permute(1, 2, 0).numpy())
 cv2.imwrite("flow.png", picture[..., ::-1])
 ```
 
-For video, see [`Notebooks/inference_test.ipynb`](Notebooks/inference_test.ipynb). To draw C2's results on Sintel, open [`Notebooks/visualise.ipynb`](Notebooks/visualise.ipynb), which runs on a free Colab GPU.
-
-## Demo
-
-![Flow, motion size and reconstruction error on a street video](docs/demo.gif)
-
-This clip comes from the first version of the model, not C2. It shows the input frames, the predicted flow, the size of the motion and the reconstruction error.
+For video, see [`Notebooks/inference_test.ipynb`](Notebooks/inference_test.ipynb).
 
 ## Limits
 
@@ -159,6 +171,10 @@ This clip comes from the first version of the model, not C2. It shows the input 
 - **No real-world benchmark.** The model has seen only synthetic training data and has not been tested on KITTI.
 - **Speed.** 12 steps take 8.3 ms per 384x512 pair on an H200, measured in batches of 16. Single-frame and edge-device speed are not measured.
 - **One seed per run.** Differences of 1–2% between runs may be noise. R1 and C2 also changed the output design and the step-loss weight together, so those two effects are not separated.
+
+A few scenes cause most of the error. `ambush_2` is the worst, at 21.9 px clean and 37.2 px final, while 13 of the 23 scenes stay below 1 px on both passes (6 steps).
+
+![Error for each Sintel scene, and error by number of refinement steps](docs/error_by_scene.png)
 
 ## Repository layout
 
@@ -173,7 +189,7 @@ docs/             images
 
 ## Credits
 
-The recurrent refinement and per-step loss follow [RAFT](https://arxiv.org/abs/2003.12039) (Teed and Deng, 2020). Training uses [FlyingChairs](https://lmb.informatik.uni-freiburg.de/resources/datasets/FlyingChairs.en.html) and evaluation uses [MPI Sintel](http://sintel.is.tue.mpg.de/). FlyingChairs is for non-commercial research only, so check both datasets' terms before using them or any weights trained on them.
+The recurrent refinement and per-step loss follow [RAFT](https://arxiv.org/abs/2003.12039) (Teed and Deng, 2020). Training uses [FlyingChairs](https://lmb.informatik.uni-freiburg.de/resources/datasets/FlyingChairs.en.html) and evaluation uses [MPI Sintel](http://sintel.is.tue.mpg.de/) (Butler et al., *A naturalistic open source movie for optical flow evaluation*, ECCV 2012). The Sintel frames shown above come from that dataset, which is based on the film *Sintel* (© Blender Foundation, [durian.blender.org](https://durian.blender.org)). FlyingChairs is for non-commercial research only, so check both datasets' terms before using them or any weights trained on them.
 
 ## License
 
