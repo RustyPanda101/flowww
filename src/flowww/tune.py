@@ -16,6 +16,7 @@ from dataclasses import replace
 
 import torch
 
+from .config import Config
 from .data import CHAIRS_SIZE
 from .engine import amp_enabled, explain_nonfinite, resolve_device, train_step
 from .runtime import available_cpus, shm_free_bytes
@@ -145,6 +146,14 @@ def tune(cfg, path: str, max_batch: int = 64,
     if cfg.residual_flow:  # a different model, so never reuse another run's speed
         key.update(residual_flow=True, corr_levels=cfg.corr_levels,
                    n_iters=cfg.n_iters, seq_weight=cfg.seq_weight, batches=list(batches))
+    # v0.9 fields, only when they differ from the defaults, so saved results for
+    # older runs still match.
+    defaults = Config()
+    for name in ("corr_mode", "norm", "loop_norm", "decoder_norm", "init_mode",
+                 "fb_occlusion", "joint_encoder", "max_disp"):
+        if getattr(cfg, name) != getattr(defaults, name):
+            key.update({name: getattr(cfg, name), "corr_levels": cfg.corr_levels,
+                        "n_iters": cfg.n_iters, "batches": list(batches)})
 
     saved = None
     if os.path.exists(path):

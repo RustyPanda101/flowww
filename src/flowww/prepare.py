@@ -6,14 +6,17 @@ stopped, and a finished dataset is only re-checked.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
+import struct
 import shutil
 import threading
 import time
 import urllib.request
 import zipfile
+import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
 from .data import FlyingChairsDataset, discover_triplets, split_triplets
@@ -234,5 +237,130 @@ def prepare_dataset(data_dir: str, url: str = CHAIRS_URL, split_urls=SPLIT_URLS,
     download_split(split_file, expected, split_urls)
     result = check_dataset(root, split_file, expected)
     with open(os.path.join(data_dir, "data_check.json"), "w") as fh:
+        json.dump(result, fh)
+    return {"data_root": root, "split_file": split_file, **result}
+
+
+# --- a subset, for local checks (v0.9) ---------------------------------------------
+
+class _RangeReader(io.RawIOBase):
+    """A read-only, seekable view of a remote file, fetched by HTTP byte ranges."""
+
+    def __init__(self, url: str, size: int | None = None):
+        self.url = url
+        self.size = size if size is not None else _fetch_range(url, 0, 0)[1]
+        self.pos = 0
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, offset, whence=io.SEEK_SET):
+        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.pos, io.SEEK_END: self.size}[whence]
+        self.pos = max(0, base + offset)
+        return self.pos
+
+    def readinto(self, buf):
+        if self.pos >= self.size or len(buf) == 0:
+            return 0
+        last = min(self.pos + len(buf), self.size) - 1
+        data, _ = _fetch_range(self.url, self.pos, last)
+        buf[: len(data)] = data
+        self.pos += len(data)
+        return len(data)
+
+
+def _fetch_member(url: str, info: zipfile.ZipInfo, target: str) -> int:
+    """Download one zip member with a single byte-range request and check its CRC."""
+    if os.path.exists(target) and os.path.getsize(target) == info.file_size:
+        return 0
+    name_len = len(info.filename.encode())
+    first = info.header_offset
+    guess = 30 + name_len + 64 + info.compress_size    # local extra fields are short
+    data, size = _fetch_range(url, first, first + guess - 1)
+    if data[:4] != b"PK\x03\x04":
+        raise ValueError(f"no local header for {info.filename}")
+    local_name, local_extra = struct.unpack("<HH", data[26:30])
+    start = 30 + local_name + local_extra
+    end = start + info.compress_size
+    if end > len(data):                               # a longer extra field
+        more, _ = _fetch_range(url, first + len(data), first + end - 1)
+        data += more
+    payload = data[start:end]
+    if info.compress_type == zipfile.ZIP_STORED:
+        content = payload
+    elif info.compress_type == zipfile.ZIP_DEFLATED:
+        try:
+            content = zlib.decompressobj(-15).decompress(payload)
+        except zlib.error as exc:
+            raise ValueError(f"corrupt data for {info.filename}: {exc}") from exc
+    else:
+        raise ValueError(f"unsupported compression {info.compress_type} in {info.filename}")
+    if len(content) != info.file_size or zlib.crc32(content) != info.CRC:
+        raise ValueError(f"CRC check failed for {info.filename}")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target + ".tmp", "wb") as fh:
+        fh.write(content)
+    os.replace(target + ".tmp", target)
+    return len(content)
+
+
+def prepare_subset(data_dir: str, n_train: int = 4000, url: str = CHAIRS_URL,
+                   split_urls=SPLIT_URLS, expected: int = 22872,
+                   connections: int = 16) -> dict:
+    """Fetch every validation pair and ``n_train`` training pairs, nothing else.
+
+    For local checks on a machine without room for the whole dataset (63 GB).
+    Reads the zip's directory, then each wanted file with one byte-range request,
+    so about 13 GB moves for the default 4000 + 640 pairs. The training pairs are
+    spread evenly over the official training split. Files keep their original
+    numbers, and a split file is written for the subset. Safe to repeat.
+    """
+    os.makedirs(data_dir, exist_ok=True)
+    flags = [int(x) for x in open(download_split(
+        os.path.join(data_dir, "FlyingChairs_train_val.txt"), expected, split_urls)).read().split()]
+    train = [i for i, f in enumerate(flags) if f == 1]
+    val = [i for i, f in enumerate(flags) if f == 2]
+    n_train = min(n_train, len(train))
+    step = len(train) / n_train
+    chosen_train = {train[int(k * step)] for k in range(n_train)}
+    chosen = sorted(chosen_train | set(val))
+
+    reader = io.BufferedReader(_RangeReader(url), buffer_size=1 << 20)
+    with zipfile.ZipFile(reader) as zf:
+        infos = {i.filename: i for i in zf.infolist()}
+    root = os.path.join(data_dir, "FlyingChairs_subset")
+    jobs = []
+    for i in chosen:
+        for suffix in ("img1.ppm", "img2.ppm", "flow.flo"):
+            name = f"FlyingChairs_release/data/{i + 1:05d}_{suffix}"
+            if name not in infos:
+                raise ValueError(f"{name} is not in the zip")
+            jobs.append((infos[name], os.path.join(root, "data", os.path.basename(name))))
+
+    print(f"Fetching {len(chosen):,} pairs ({len(chosen_train):,} training, "
+          f"{len(val):,} validation)", flush=True)
+    start, last_log, fetched, done = time.time(), time.time(), 0, 0
+    with ThreadPoolExecutor(connections) as pool:
+        for future in as_completed([pool.submit(_fetch_member, url, info, target)
+                                    for info, target in jobs]):
+            fetched += future.result()
+            done += 1
+            if time.time() - last_log > 20:
+                last_log = time.time()
+                print(f"  {done / len(jobs):.0%}  {fetched / 1e9:.1f} GB", flush=True)
+    print(f"Fetched {fetched / 1e9:.1f} GB in {(time.time() - start) / 60:.1f} min")
+
+    split_file = os.path.join(data_dir, "FlyingChairs_subset_train_val.txt")
+    with open(split_file + ".tmp", "w") as fh:
+        fh.write("\n".join(str(flags[i]) for i in chosen) + "\n")
+    os.replace(split_file + ".tmp", split_file)
+    result = check_dataset(root, split_file, len(chosen))
+    with open(os.path.join(data_dir, "subset_check.json"), "w") as fh:
         json.dump(result, fh)
     return {"data_root": root, "split_file": split_file, **result}

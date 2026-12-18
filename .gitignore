@@ -1,5 +1,5 @@
 # Project data and outputs
-data/
+/data/
 datasets/
 runs/
 dia_images/
@@ -13,6 +13,7 @@ models/*
 
 # Checkpoints and archives
 *.pt
+!tests/data/*.pt
 *.pth
 *.h5
 *.zip

@@ -124,6 +124,7 @@ class OpticalFlowAugmentor:
         eraser_prob: float = 0.0,
         asymmetric_color_prob: float = 0.0,
         min_scale: float = 0.7,
+        max_scale: float = 1.0,
         rng: np.random.Generator | None = None,
     ):
         self.output_size = output_size
@@ -134,7 +135,10 @@ class OpticalFlowAugmentor:
         self.noise_prob = noise_prob
         self.eraser_prob = eraser_prob
         self.asymmetric_color_prob = asymmetric_color_prob
-        self.min_scale = min_scale
+        if not 0 < min_scale <= max_scale <= 1:
+            raise ValueError(f"crop scales must satisfy 0 < min <= max <= 1, got "
+                             f"{min_scale}, {max_scale}")
+        self.min_scale, self.max_scale = min_scale, max_scale
         self.rng = rng or np.random.default_rng()
 
     def _jitter(self, img):
@@ -165,7 +169,8 @@ class OpticalFlowAugmentor:
             out_h, out_w = self.output_size
             fit = min(h / out_h, w / out_w)
             fit_h, fit_w = out_h * fit, out_w * fit
-        scale = self.rng.uniform(self.min_scale, 1.0)
+        # A crop smaller than the output is enlarged, so motion grows by 1/scale.
+        scale = self.rng.uniform(self.min_scale, self.max_scale)
         ch, cw = int(fit_h * scale), int(fit_w * scale)
         y0 = int(self.rng.integers(0, h - ch + 1))
         x0 = int(self.rng.integers(0, w - cw + 1))

@@ -34,15 +34,7 @@ LOG_EVERY_S = 30.0
 
 
 def build_model(cfg: Config, device):
-    model = OpticalFlowNet(
-        base_ch=cfg.base_ch,
-        max_disp=cfg.max_disp,
-        n_iters=cfg.n_iters,
-        corr_levels=cfg.corr_levels,
-        norm=cfg.norm,
-        decoder_widths=tuple(cfg.decoder_widths),
-        residual_flow=cfg.residual_flow,
-    ).to(device)
+    model = OpticalFlowNet(**cfg.model_kwargs()).to(device)
     if cfg.channels_last:
         model = model.to(memory_format=torch.channels_last)
     if cfg.compile:
@@ -50,7 +42,25 @@ def build_model(cfg: Config, device):
     return model
 
 
+def _toy_datasets(cfg: Config):
+    """Synthetic training and validation pairs at the training size (flowww.toy)."""
+    from .toy import VAL_SEED, ToyFlowDataset
+
+    if any(n % 4 for n in cfg.train_size):
+        raise ValueError(f"training size {cfg.train_size} must be divisible by 4")
+    train = ToyFlowDataset(cfg.subset_size or 8000, cfg.train_size, seed=cfg.seed,
+                           max_motion=cfg.toy_max_motion, hflip_prob=cfg.hflip_prob)
+    val = ToyFlowDataset(256, cfg.train_size, seed=VAL_SEED, max_motion=cfg.toy_max_motion)
+    print(f"Toy data: train {len(train):,} | val {len(val):,} at {cfg.train_size}")
+    return train, val
+
+
 def build_loaders(cfg: Config):
+    if cfg.dataset not in ("chairs", "toy"):
+        raise ValueError(f"unknown dataset {cfg.dataset!r}; expected chairs|toy")
+    if cfg.dataset == "toy":
+        train_set, val_set = _toy_datasets(cfg)
+        return _loaders(cfg, train_set, val_set)
     triplets = discover_triplets(cfg.data_root, max_samples=cfg.subset_size)
     if not triplets:
         raise RuntimeError(f"no triplets found under {cfg.data_root!r}")
@@ -66,8 +76,15 @@ def build_loaders(cfg: Config):
         vflip_prob=cfg.vflip_prob,
         eraser_prob=cfg.eraser_prob,
         asymmetric_color_prob=cfg.asymmetric_color_prob,
+        min_scale=cfg.crop_scale_range[0],
+        max_scale=cfg.crop_scale_range[1],
         rng=np.random.default_rng(cfg.seed),  # workers are re-seeded individually
     )
+    return _loaders(cfg, FlyingChairsDataset(train_t, augmentor, cfg.resolution),
+                    FlyingChairsDataset(val_t, None, cfg.val_resolution))
+
+
+def _loaders(cfg: Config, train_set, val_set):
     # Pinning is a CUDA transfer optimisation; on CPU it only emits a warning.
     def options(workers: int) -> dict:
         opts = dict(batch_size=cfg.batch_size, num_workers=workers,
@@ -79,16 +96,13 @@ def build_loaders(cfg: Config):
         return opts
 
     train_loader = DataLoader(
-        FlyingChairsDataset(train_t, augmentor, cfg.resolution),
-        shuffle=True, drop_last=True, generator=torch.Generator(),
+        train_set, shuffle=True, drop_last=True, generator=torch.Generator(),
         **options(cfg.num_workers))
     # Validation is small, so it does not need a second full set of workers.
-    val_loader = DataLoader(
-        FlyingChairsDataset(val_t, None, cfg.val_resolution), shuffle=False,
-        **options(min(cfg.num_workers, 4)))
+    val_loader = DataLoader(val_set, shuffle=False, **options(min(cfg.num_workers, 4)))
     if len(train_loader) == 0:
         raise RuntimeError(f"batch_size {cfg.batch_size} exceeds the "
-                           f"{len(train_t)} training samples")
+                           f"{len(train_set)} training samples")
     return train_loader, val_loader
 
 

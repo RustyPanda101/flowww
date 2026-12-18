@@ -123,6 +123,8 @@ def multiscale_loss(
     seq_w: float = 0.0,
     seq_gamma: float = 0.8,
     sync: bool = True,
+    init_flow: torch.Tensor | None = None,
+    init_w: float = 0.0,
 ):
     """Supervised multi-scale objective.
 
@@ -136,6 +138,7 @@ def multiscale_loss(
     Args:
         img1, img2: raw ``[0, 1]`` images, **not** ImageNet-normalised.
         coarse_flows / seq_w: enable RAFT-style per-iteration supervision (E2).
+        init_flow / init_w: supervise the 1/16 starting flow (``init_loss``).
         sync: return ``epe_full`` as a float, which makes the CPU wait for the
             GPU. ``False`` returns a detached tensor instead.
 
@@ -170,4 +173,17 @@ def multiscale_loss(
     if seq_w > 0 and coarse_flows:
         total = total + seq_w * sequence_loss(coarse_flows, flow_gt, seq_gamma)
 
+    if init_w > 0 and init_flow is not None:
+        total = total + init_w * init_loss(init_flow, flow_gt)
+
     return total, epe_full
+
+
+def init_loss(init_flow: torch.Tensor, flow_gt: torch.Tensor) -> torch.Tensor:
+    """L1 between the starting flow and the ground truth at the starting flow's size.
+
+    In the residual design the loop detaches its running flow, so this is the
+    only loss that trains the global-match branch's own layers.
+    """
+    gt = resize_flow(flow_gt, *init_flow.shape[-2:])
+    return (init_flow.float() - gt).abs().mean()
