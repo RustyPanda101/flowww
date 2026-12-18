@@ -21,6 +21,7 @@ from torch.utils.data import DataLoader
 from .data import FlyingChairsDataset, discover_triplets, split_triplets
 from .engine import resolve_device
 from .evaluate import load_for_eval
+from .fullsize import zoom_batch
 from .metrics import DEFAULT_BINS, EPEAccumulator
 from .ops import normalize_imgs
 from .runtime import _load, _read, _tail, code_hash
@@ -66,8 +67,11 @@ def _speed(model, loader, device, counts, channels_last: bool, batches: int) -> 
 
 @torch.inference_mode()
 def score_counts(checkpoint: str, loader, device, counts=CANDIDATES,
-                 speed_batches: int = 10) -> dict:
-    """Score one checkpoint at every count in ``counts``."""
+                 speed_batches: int = 10, zoom: int = 1) -> dict:
+    """Score one checkpoint at every count in ``counts``.
+
+    ``zoom=2`` scores enlarged pairs (``fullsize.zoom_batch``), in enlarged pixels.
+    """
     path = find_checkpoint(checkpoint)
     meta = torch.load(path, map_location="cpu", weights_only=False)
     channels_last = bool((meta.get("config") or {}).get("channels_last"))
@@ -81,7 +85,8 @@ def score_counts(checkpoint: str, loader, device, counts=CANDIDATES,
     per_image = {n: [] for n in counts}
     nonfinite = {n: 0 for n in counts}
     for img1, img2, gt in loader:
-        img1, img2, gt = (t.to(device, non_blocking=True) for t in (img1, img2, gt))
+        img1, img2, gt = zoom_batch(
+            *(t.to(device, non_blocking=True) for t in (img1, img2, gt)), zoom)
         gt_mag = gt.norm(dim=1)
         top = gt_mag >= DEFAULT_BINS[-1]
         flows, _ = predict(model, img1, img2, "native", counts, channels_last)
@@ -92,6 +97,7 @@ def score_counts(checkpoint: str, loader, device, counts=CANDIDATES,
             fast[n][1] += gt_mag[top].sum().item()
             per_image[n] += (flow - gt).norm(dim=1).mean(dim=(1, 2)).tolist()
     return {"epoch": meta.get("epoch"), "trained_iterations": arch["n_iters"],
+            "zoom": zoom,
             "input_hw": list(input_size("native", *gt.shape[-2:])),
             "speed_ms_per_pair": _speed(model, loader, device, counts, channels_last,
                                         speed_batches),
@@ -136,7 +142,8 @@ def decide(result: dict) -> dict:
 
 
 def check_counts(run_dir: str, data: dict, out_path: str, counts=CANDIDATES,
-                 batch_size: int = 16, workers: int = 8, device: str = "auto") -> dict:
+                 batch_size: int = 16, workers: int = 8, device: str = "auto",
+                 zoom: int = 1) -> dict:
     """Score ``final.pt`` (decides) and ``best.pt`` (reported) and save the results."""
     for which in ("final", "best"):            # check both before scoring either
         find_checkpoint(os.path.join(run_dir, f"{which}.pt"))
@@ -146,7 +153,8 @@ def check_counts(run_dir: str, data: dict, out_path: str, counts=CANDIDATES,
         os.remove(out_path)                    # never report an earlier session's numbers
     results = {}
     for which in ("final", "best"):
-        r = score_counts(os.path.join(run_dir, f"{which}.pt"), loader, dev, counts)
+        r = score_counts(os.path.join(run_dir, f"{which}.pt"), loader, dev, counts,
+                         zoom=zoom)
         results[which] = r
         print(f"{which}.pt (epoch {r['epoch']}): " + ", ".join(
             f"{n}: {v['epe']:.4f}" for n, v in r["counts"].items()), flush=True)

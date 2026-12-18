@@ -483,5 +483,41 @@ def test_run_all_still_reports_when_the_code_is_missing(site, tmp_path, monkeypa
     folder.mkdir(parents=True)
     _run_notebook(_settings(site, tmp_path / "work"), folder, monkeypatch)
     report = capsys.readouterr().out.split("REPORT START")[1]
-    assert "Put flowww_c3_code.tar.gz next to this notebook" in report
+    assert "Put flowww_code.tar.gz next to this notebook" in report
     assert "REPORT END" in report
+
+
+# --- a subset for local checks (v0.9) --------------------------------------------
+
+def test_a_subset_fetches_only_the_chosen_pairs_and_its_own_split(site, tmp_path):
+    kw = dict(url=f"{site[0]}/chairs.zip", split_urls=(f"{site[0]}/split.txt",),
+              expected=N, connections=4)
+    out = prepare.prepare_subset(str(tmp_path / "d"), n_train=4, **kw)
+    assert out["samples"] == 4 + (N - N_TRAIN)
+    assert out["train"] == 4 and out["val"] == N - N_TRAIN
+    files = sorted(os.listdir(os.path.join(out["data_root"], "data")))
+    assert len(files) == 3 * out["samples"]
+    # Validation pairs keep their original numbers.
+    assert f"{N:05d}_flow.flo" in files
+    # A second call finds everything in place and gives the same result.
+    again = prepare.prepare_subset(str(tmp_path / "d"), n_train=4, **kw)
+    assert again == out
+
+
+def test_a_corrupt_member_is_refused(site, tmp_path, monkeypatch):
+    real = prepare._fetch_range
+
+    def flip(url, first, last):
+        data, size = real(url, first, last)
+        if last - first > 1000:                 # a member, not the directory probe
+            mid = len(data) // 2
+            data = data[:mid] + bytes([data[mid] ^ 0xFF]) + data[mid + 1:]
+        return data, size
+
+    infos = zipfile.ZipFile(prepare.io.BufferedReader(
+        prepare._RangeReader(f"{site[0]}/chairs.zip"))).infolist()
+    info = max(infos, key=lambda i: i.compress_size)   # so the flip lands in its data
+    monkeypatch.setattr(prepare, "_fetch_range", flip)
+    with pytest.raises(ValueError, match="CRC|corrupt"):
+        prepare._fetch_member(f"{site[0]}/chairs.zip", info, str(tmp_path / "x"))
+    assert not os.path.exists(tmp_path / "x")

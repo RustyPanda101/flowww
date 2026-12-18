@@ -1,3 +1,49 @@
+```text
+# You are on the active-development branch: work in progress towards Flowww v0.9.
+# Nothing on this branch has been trained yet. Every result further down this page
+# is still the released C2 model (v0.8.0, on the main branch).
+#
+# Why this branch exists: on Sintel, most of C2's error comes from fast motion
+# (pixels moving more than 40 px cause about 74% of it) and from pixels that are
+# hidden in the second frame (about 49%; the two groups overlap).
+#
+# What has changed so far. Every change is switched off by default, so the released
+# C2 checkpoint still loads and gives exactly the same output as before.
+#
+# Correlation pyramid: frame 1's features now stay at full detail at every level,
+# and frame 2's are averaged then re-normalised, so every level compares the two
+# frames fairly (a true cosine similarity) instead of shrinking both.
+#
+# Normalisation: InstanceNorm in the encoder, none inside the refinement loop,
+# and both frames now go through the encoder together.
+#
+# Coarse start: the refinement loop can start from a global match at 1/16 scale
+# instead of zero motion, so its first step is no longer blind to large motion.
+#
+# Zoom augmentation: training crops can be enlarged up to 2x, so the model sees
+# larger motions than FlyingChairs alone gives it.
+#
+# Occlusion check: the flow can also be estimated backwards. Where the two
+# directions disagree, the refinement loop is told the pixel is probably hidden
+# and fills it in from its neighbours.
+#
+# New presets, each adding one group of changes to C2:
+# p1_pyramid_norm, then r2_range, then o3_occlusion.
+#
+# Tools for checking changes on a laptop before a server run: synthetic frame
+# pairs with exact motion and occlusion (flowww.toy), a download of part of
+# FlyingChairs (prepare_subset), a large-motion score on 2x-enlarged pairs, and
+# scripts/local_ab.py to train and compare variants.
+#
+# Tests for every change, including one that checks C2's output is unchanged
+# bit for bit.
+#
+# The notebooks now all use one code bundle name: flowww_code.tar.gz.
+#
+# Status: code and tests are done. Small local comparisons are running next,
+# then the server runs.
+```
+
 # Flowww
 
 A 4.46M-parameter optical flow network in PyTorch, inspired by [RAFT](https://arxiv.org/abs/2003.12039). It takes two video frames and predicts how far every pixel moves between them.

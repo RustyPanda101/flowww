@@ -191,22 +191,14 @@ def flows_by_iteration(model, img1, img2, iterations):
     The hidden state after ``k`` iterations does not depend on how many follow,
     so one long pass gives every answer. Returns ``({k: flow}, coarse_flows)``.
     """
-    hidden, skips = [], []
-    hooks = [
-        model.gru.register_forward_hook(lambda m, i, out: hidden.append(out)),
-        # The first encoder call is img1's, whose skips the decoder uses.
-        model.encoder.register_forward_hook(lambda m, i, out: skips.append(out[1:])),
-    ]
-    try:
-        out = model(img1, img2, n_iters=max(iterations), return_coarse=True)
-    finally:
-        for hook in hooks:
-            hook.remove()
-    s2, s1 = skips[0]
-    # coarse_flows[k - 1] is the running flow after iteration k; a residual model
-    # adds it to the decoder's output, so the decoder alone would be wrong.
+    out = model(img1, img2, n_iters=max(iterations), return_coarse=True,
+                return_states=True)
+    s2, s1 = out.skips
+    # states[k - 1] is the hidden state and running flow after iteration k; a
+    # residual model adds the running flow to the decoder's output, so the
+    # decoder alone would be wrong.
     flows = {k: out.final if k == max(iterations)
-             else model.decode(hidden[k - 1], out.coarse_flows[k - 1], s2, s1)[-1]
+             else model.decode(*out.states[k - 1], s2, s1)[-1]
              for k in iterations}
     return flows, out.coarse_flows
 

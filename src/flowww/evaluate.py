@@ -49,6 +49,12 @@ def load_for_eval(checkpoint: str, device, overrides: dict | None = None):
         # Omitting this silently rebuilt the decoder at its default widths, so a
         # checkpoint trained with any other widths could not be evaluated at all.
         "decoder_widths": tuple(stored.get("decoder_widths") or (64, 32, 16)),
+        # v0.9 fields; checkpoints saved before them were trained as the defaults.
+        "corr_mode": stored.get("corr_mode", "legacy"),
+        "loop_norm": stored.get("loop_norm") or stored.get("norm", "batch"),
+        "decoder_norm": stored.get("decoder_norm") or stored.get("norm", "batch"),
+        "init_mode": stored.get("init_mode", "zero"),
+        "fb_occlusion": bool(stored.get("fb_occlusion", False)),
     }
     arch.update(overrides or {})
     model = OpticalFlowNet(**arch).to(device)

@@ -71,6 +71,8 @@ def train_step(model, batch, optimizer, scaler, cfg, device, sync: bool = True):
             seq_w=cfg.seq_weight,
             seq_gamma=cfg.seq_gamma,
             sync=sync,
+            init_flow=out.init_flow,
+            init_w=cfg.init_weight,
         )
 
     scaler.scale(loss).backward()

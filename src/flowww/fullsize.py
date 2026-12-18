@@ -10,6 +10,9 @@ frames and every EPE is in full-size pixels over every pixel.
 * ``final.pt`` decides. ``best.pt`` was picked on these same images, and not at
   the same size for every model, so it is only reported.
 * Full precision and the trained iteration count, as in the Sintel test.
+* ``zoom=2`` enlarges the frames and doubles the flow (v0.9): a large-motion
+  test that is not Sintel, so it may decide between models. Its EPE is in
+  enlarged pixels, so it is never mixed with the other modes.
 """
 
 from __future__ import annotations
@@ -18,24 +21,39 @@ import json
 import os
 
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from .data import FlyingChairsDataset, discover_triplets, split_triplets
 from .engine import resolve_device
 from .evaluate import load_for_eval
 from .metrics import DEFAULT_BINS, EPEAccumulator
+from .ops import resize_flow
 from .sintel import find_checkpoint, predict
 
 MODES = ("native", "train_scale")
 CHECKPOINTS = ("final", "best")
 
 
+def zoom_batch(img1, img2, gt, zoom: int):
+    """Enlarge both frames ``zoom`` times (bilinear) and the flow to match."""
+    if zoom == 1:
+        return img1, img2, gt
+    h, w = gt.shape[-2:]
+    size = (h * zoom, w * zoom)
+    img1, img2 = (F.interpolate(x, size, mode="bilinear", align_corners=False)
+                  for x in (img1, img2))
+    return img1, img2, resize_flow(gt, *size)
+
+
 @torch.inference_mode()
-def score(checkpoint: str, loader, device, iterations: int | None = None) -> dict:
+def score(checkpoint: str, loader, device, iterations: int | None = None,
+          modes=MODES, zoom: int = 1) -> dict:
     """Score one checkpoint at every input size, in full-size pixels.
 
     ``iterations`` overrides the trained count (None keeps it, as every adoption
     test did); an override is recorded as ``trained_iterations`` beside it.
+    ``zoom`` enlarges every pair first (see the module docstring).
     """
     path = find_checkpoint(checkpoint)
     meta = torch.load(path, map_location="cpu", weights_only=False)
@@ -45,15 +63,16 @@ def score(checkpoint: str, loader, device, iterations: int | None = None) -> dic
         model = model.to(memory_format=torch.channels_last)
     iters = iterations or arch["n_iters"]
 
-    accs = {m: EPEAccumulator() for m in MODES}
-    fast = {m: [0.0, 0.0] for m in MODES}          # |pred| and |gt| in the top bin
-    per_image: dict[str, list[float]] = {m: [] for m in MODES}
+    accs = {m: EPEAccumulator() for m in modes}
+    fast = {m: [0.0, 0.0] for m in modes}          # |pred| and |gt| in the top bin
+    per_image: dict[str, list[float]] = {m: [] for m in modes}
     nonfinite = 0
     for batch in loader:
-        img1, img2, gt = (t.to(device, non_blocking=True) for t in batch)
+        img1, img2, gt = zoom_batch(*(t.to(device, non_blocking=True) for t in batch),
+                                    zoom)
         gt_mag = gt.norm(dim=1)
         top = gt_mag >= DEFAULT_BINS[-1]
-        for mode in MODES:
+        for mode in modes:
             flow = predict(model, img1, img2, mode, (iters,), channels_last)[0][iters]
             nonfinite += int((~torch.isfinite(flow)).sum())
             accs[mode].update(flow, gt)
@@ -63,7 +82,9 @@ def score(checkpoint: str, loader, device, iterations: int | None = None) -> dic
     result = {"epoch": meta.get("epoch"), "iterations": iters, "nonfinite": nonfinite,
               "modes": {m: {"epe": accs[m].epe, "stratified": accs[m].stratified(),
                             "fast_size": fast[m][0] / fast[m][1] if fast[m][1] else None,
-                            "per_image": per_image[m]} for m in MODES}}
+                            "per_image": per_image[m]} for m in modes}}
+    if zoom != 1:
+        result["zoom"] = zoom
     if iterations is not None:
         result["trained_iterations"] = arch["n_iters"]
     return result

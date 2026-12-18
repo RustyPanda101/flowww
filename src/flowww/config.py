@@ -24,6 +24,10 @@ class Config:
     name: str = "baseline"
 
     # --- data ----------------------------------------------------------------
+    # "chairs", or "toy" for the synthetic pairs in flowww.toy (local checks;
+    # subset_size is then the number of training pairs, default 8000).
+    dataset: str = "chairs"
+    toy_max_motion: float = 96.0
     data_root: str = "FlyingChairs_release"
     split_file: str | None = None      # official FlyingChairs_train_val.txt
     val_fraction: float = 0.1          # used only when split_file is None
@@ -43,6 +47,15 @@ class Config:
     norm: str = "batch"                # E6: "instance" matches RAFT
     decoder_widths: tuple[int, int, int] = (64, 32, 16)
     residual_flow: bool = False        # output = running flow + decoder correction
+    corr_mode: str = "legacy"          # v0.9: "full_f1" keeps f1 at full detail
+    loop_norm: str | None = None       # v0.9: in-loop cost-volume encoder; None = norm
+    decoder_norm: str | None = None    # v0.9: decoder; None = norm
+    init_mode: str = "zero"            # v0.9: "global16" starts from a global match
+    fb_occlusion: bool = False         # v0.9: forward-backward check fed to the GRU
+
+    # --- training-only model behaviour (no effect on weights or inference) ----
+    joint_encoder: bool = False        # v0.9: one encoder call for both frames
+    fb_dropout: float = 0.0            # v0.9: share of samples with the check hidden
 
     # --- optimisation --------------------------------------------------------
     batch_size: int = 32
@@ -61,8 +74,12 @@ class Config:
     photo_weight: float = 0.0          # was 0.25 and degenerate
     seq_weight: float = 0.0            # E2: RAFT-style per-iteration supervision
     seq_gamma: float = 0.8
+    init_weight: float = 0.0           # v0.9: L1 on the 1/16 starting flow
 
     # --- augmentation --------------------------------------------------------
+    # Crop side as a fraction of the largest crop with the output's shape; the
+    # crop is then resized to the output, so 0.5 doubles the motion.
+    crop_scale_range: tuple[float, float] = (0.7, 1.0)
     hflip_prob: float = 0.5
     vflip_prob: float = 0.0            # E7: RAFT uses 0.1
     eraser_prob: float = 0.0           # E7: RAFT uses 0.5
@@ -99,7 +116,18 @@ class Config:
             "decoder_widths": tuple(self.decoder_widths),
             "resolution": self.resolution,
             "residual_flow": self.residual_flow,
+            "corr_mode": self.corr_mode,
+            "loop_norm": self.loop_norm or self.norm,
+            "decoder_norm": self.decoder_norm or self.norm,
+            "init_mode": self.init_mode,
+            "fb_occlusion": self.fb_occlusion,
         }
+
+    def model_kwargs(self) -> dict:
+        """Keyword arguments for ``OpticalFlowNet`` (architecture and training-only)."""
+        arch = {k: v for k, v in self.architecture().items() if k != "resolution"}
+        return {**arch, "joint_encoder": self.joint_encoder,
+                "fb_dropout": self.fb_dropout}
 
     def training_recipe(self) -> dict:
         """Everything that affects the result; must match to continue a run."""
@@ -163,6 +191,25 @@ PRESETS: dict[str, dict] = {
     "c3_four_levels":    {"name": "c3_four_levels", "corr_levels": 4,
                           "seq_weight": 1.0, "residual_flow": True,
                           "crop_size": (368, 496)},
+}
+
+# v0.9, stacked: each preset is the previous one plus its own changes.
+# S1: the correlation pyramid with full-detail f1, one encoder call for both
+# frames, InstanceNorm in the encoder and no normalisation inside the loop.
+PRESETS["p1_pyramid_norm"] = {
+    **PRESETS["c2_residual_crops"], "name": "p1_pyramid_norm",
+    "corr_mode": "full_f1", "joint_encoder": True, "norm": "instance",
+    "loop_norm": "none", "decoder_norm": "batch",
+}
+# S2: S1 + a global 1/16 starting flow + zoom up to 2x in augmentation.
+PRESETS["r2_range"] = {
+    **PRESETS["p1_pyramid_norm"], "name": "r2_range",
+    "init_mode": "global16", "init_weight": 1.0, "crop_scale_range": (0.5, 1.0),
+}
+# S3: S2 + the forward-backward occlusion check. The release candidate.
+PRESETS["o3_occlusion"] = {
+    **PRESETS["r2_range"], "name": "o3_occlusion",
+    "fb_occlusion": True, "fb_dropout": 0.2,
 }
 
 
