@@ -21,7 +21,7 @@
 # Coarse start: the refinement loop can start from a global match at 1/16 scale
 # instead of zero motion, so its first step is no longer blind to large motion.
 #
-# Three ways to make that coarse match better, each one switch, being tested now:
+# Three optional variants of that coarse match were tried, each one switch:
 # match at 1/8 scale instead of 1/16 (a four times finer grid), average only near
 # the best match instead of over the whole frame, and tell the refinement loop how
 # confident the match was so it can learn where to ignore it.
@@ -47,16 +47,19 @@
 #
 # The notebooks now all use one code bundle name: flowww_code.tar.gz.
 #
-# Status, from the small test models so far:
-# - The new pyramid and normalisation beat C2's design in every pixel group.
+# Status, from small test models on synthetic pairs (one to three seeds each):
+# - The new pyramid and normalisation scored better than C2's design in every
+#   pixel group, though by less than our own bar for calling it proven.
 # - Motion up to 64 px is learned with or without the coarse start, even when fast
 #   motion is rare in training, as it is in FlyingChairs.
-# - Beyond 64 px every model still struggles. The coarse start helps most there,
-#   more than extra fast-motion training data, but its match is not yet accurate
-#   enough. That is what the three variants above are for.
-# - Averaging only near the best match made results worse; the other two are
-#   still training.
-# Next: the best variant on real FlyingChairs images, then the server runs.
+# - Beyond 64 px the coarse start is needed, and it usually finds the right place
+#   for pixels that are still visible. But a refinement loop that rarely saw such
+#   motion in training then makes that good start worse.
+# - Much of the remaining error beyond 64 px is on pixels hidden in frame 2.
+# - None of the three coarse-match variants is adopted: averaging only near the
+#   best match was clearly worse, and the other two gained too little to be sure.
+# Next: C2's design, p1_pyramid_norm and r2_range on part of FlyingChairs, then
+# the occlusion check, then the server runs.
 ```
 
 # Flowww
