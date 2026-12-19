@@ -48,9 +48,11 @@ def _toy_datasets(cfg: Config):
 
     if any(n % 4 for n in cfg.train_size):
         raise ValueError(f"training size {cfg.train_size} must be divisible by 4")
+    kw = dict(max_motion=cfg.toy_max_motion, motion=cfg.toy_motion,
+              fast_prob=cfg.toy_fast_prob, object_scale=cfg.toy_object_scale)
     train = ToyFlowDataset(cfg.subset_size or 8000, cfg.train_size, seed=cfg.seed,
-                           max_motion=cfg.toy_max_motion, hflip_prob=cfg.hflip_prob)
-    val = ToyFlowDataset(256, cfg.train_size, seed=VAL_SEED, max_motion=cfg.toy_max_motion)
+                           hflip_prob=cfg.hflip_prob, **kw)
+    val = ToyFlowDataset(256, cfg.train_size, seed=VAL_SEED, **kw)
     print(f"Toy data: train {len(train):,} | val {len(val):,} at {cfg.train_size}")
     return train, val
 

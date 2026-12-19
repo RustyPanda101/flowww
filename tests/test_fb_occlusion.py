@@ -70,9 +70,9 @@ def test_the_backward_pass_carries_no_gradients():
     calls = []
     original = m._step
 
-    def spy(ref, other, flow, h, check):
+    def spy(*args):
         calls.append(torch.is_grad_enabled())
-        return original(ref, other, flow, h, check)
+        return original(*args)
 
     m._step = spy
     m(x, y, n_iters=3).final.sum().backward()

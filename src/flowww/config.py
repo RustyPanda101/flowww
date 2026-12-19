@@ -28,6 +28,9 @@ class Config:
     # subset_size is then the number of training pairs, default 8000).
     dataset: str = "chairs"
     toy_max_motion: float = 96.0
+    toy_motion: str = "disc"           # or "mix": toy_fast_prob of layers move >= 40 px
+    toy_fast_prob: float = 0.5
+    toy_object_scale: float = 1.0
     data_root: str = "FlyingChairs_release"
     split_file: str | None = None      # official FlyingChairs_train_val.txt
     val_fraction: float = 0.1          # used only when split_file is None
@@ -50,7 +53,9 @@ class Config:
     corr_mode: str = "legacy"          # v0.9: "full_f1" keeps f1 at full detail
     loop_norm: str | None = None       # v0.9: in-loop cost-volume encoder; None = norm
     decoder_norm: str | None = None    # v0.9: decoder; None = norm
-    init_mode: str = "zero"            # v0.9: "global16" starts from a global match
+    init_mode: str = "zero"            # v0.9: "global16"/"global8" start from a global match
+    init_window: int = 0               # v0.9: soft-argmax within this many cells of the best
+    init_confidence: bool = False      # v0.9: the GRU sees how sure the global match was
     fb_occlusion: bool = False         # v0.9: forward-backward check fed to the GRU
 
     # --- training-only model behaviour (no effect on weights or inference) ----
@@ -120,6 +125,8 @@ class Config:
             "loop_norm": self.loop_norm or self.norm,
             "decoder_norm": self.decoder_norm or self.norm,
             "init_mode": self.init_mode,
+            "init_window": self.init_window,
+            "init_confidence": self.init_confidence,
             "fb_occlusion": self.fb_occlusion,
         }
 
