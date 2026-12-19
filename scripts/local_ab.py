@@ -91,8 +91,11 @@ def score_toy(folder, cfg: Config, n: int, workers: int) -> dict:
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, _, _ = load_for_eval(os.path.join(folder, "final.pt"), device)
-    return {str(k): score(model, n=n, size=cfg.train_size, max_motion=cfg.toy_max_motion,
-                          iterations=COUNTS, main=k, workers=workers, device=device)
+    kw = dict(n=n, size=cfg.train_size, max_motion=cfg.toy_max_motion,
+              motion=cfg.toy_motion, fast_prob=cfg.toy_fast_prob,
+              object_scale=cfg.toy_object_scale)
+    return {str(k): score(model, iterations=COUNTS, main=k, workers=workers,
+                          device=device, **kw)
             for k in COUNTS}
 
 

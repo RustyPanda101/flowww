@@ -83,3 +83,30 @@ def test_train_run_trains_on_toy_pairs(tmp_path):
                  toy_max_motion=24)
     out = run(cfg)
     assert np.isfinite(out["best_val_epe"]) and (tmp_path / "toy" / "final.pt").exists()
+
+
+def test_the_mix_mode_sets_the_share_of_fast_motion():
+    import torch
+
+    def fast_share(p):
+        d = ToyFlowDataset(24, (128, 160), 3, 128.0, motion="mix", fast_prob=p)
+        return float(torch.stack([d[i][2].norm(dim=0) for i in range(24)]).gt(40).float().mean())
+
+    slow, fast = fast_share(0.0), fast_share(1.0)
+    assert slow < 0.05 and fast > 0.4
+
+
+def test_an_unknown_motion_mode_is_refused():
+    import pytest
+
+    with pytest.raises(ValueError, match="motion"):
+        ToyFlowDataset(1, motion="fast")
+
+
+def test_object_scale_grows_the_objects():
+    import numpy as np
+    from flowww.toy import _shape_mask
+
+    small, _ = _shape_mask(np.random.default_rng(1), 256, 320, False, 1.0)
+    large, _ = _shape_mask(np.random.default_rng(1), 256, 320, False, 1.5)
+    assert 1.8 < large.sum() / small.sum() < 2.7

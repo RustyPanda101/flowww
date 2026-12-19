@@ -54,6 +54,8 @@ def load_for_eval(checkpoint: str, device, overrides: dict | None = None):
         "loop_norm": stored.get("loop_norm") or stored.get("norm", "batch"),
         "decoder_norm": stored.get("decoder_norm") or stored.get("norm", "batch"),
         "init_mode": stored.get("init_mode", "zero"),
+        "init_window": int(stored.get("init_window", 0)),
+        "init_confidence": bool(stored.get("init_confidence", False)),
         "fb_occlusion": bool(stored.get("fb_occlusion", False)),
     }
     arch.update(overrides or {})

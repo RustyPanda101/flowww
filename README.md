@@ -1,7 +1,8 @@
 ```text
 # You are on the active-development branch: work in progress towards Flowww v0.9.
-# Nothing on this branch has been trained yet. Every result further down this page
-# is still the released C2 model (v0.8.0, on the main branch).
+# No full model has been trained on this branch yet, only small test models on a
+# laptop. Every result further down this page is still the released C2 model
+# (v0.8.0, on the main branch).
 #
 # Why this branch exists: on Sintel, most of C2's error comes from fast motion
 # (pixels moving more than 40 px cause about 74% of it) and from pixels that are
@@ -20,6 +21,11 @@
 # Coarse start: the refinement loop can start from a global match at 1/16 scale
 # instead of zero motion, so its first step is no longer blind to large motion.
 #
+# Three ways to make that coarse match better, each one switch, being tested now:
+# match at 1/8 scale instead of 1/16 (a four times finer grid), average only near
+# the best match instead of over the whole frame, and tell the refinement loop how
+# confident the match was so it can learn where to ignore it.
+#
 # Zoom augmentation: training crops can be enlarged up to 2x, so the model sees
 # larger motions than FlyingChairs alone gives it.
 #
@@ -31,7 +37,8 @@
 # p1_pyramid_norm, then r2_range, then o3_occlusion.
 #
 # Tools for checking changes on a laptop before a server run: synthetic frame
-# pairs with exact motion and occlusion (flowww.toy), a download of part of
+# pairs with exact motion and occlusion (flowww.toy; a "mix" mode sets how much of
+# the motion is fast), a download of part of
 # FlyingChairs (prepare_subset), a large-motion score on 2x-enlarged pairs, and
 # scripts/local_ab.py to train and compare variants.
 #
@@ -40,8 +47,16 @@
 #
 # The notebooks now all use one code bundle name: flowww_code.tar.gz.
 #
-# Status: code and tests are done. Small local comparisons are running next,
-# then the server runs.
+# Status, from the small test models so far:
+# - The new pyramid and normalisation beat C2's design in every pixel group.
+# - Motion up to 64 px is learned with or without the coarse start, even when fast
+#   motion is rare in training, as it is in FlyingChairs.
+# - Beyond 64 px every model still struggles. The coarse start helps most there,
+#   more than extra fast-motion training data, but its match is not yet accurate
+#   enough. That is what the three variants above are for.
+# - Averaging only near the best match made results worse; the other two are
+#   still training.
+# Next: the best variant on real FlyingChairs images, then the server runs.
 ```
 
 # Flowww

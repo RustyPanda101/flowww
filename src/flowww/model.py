@@ -23,7 +23,7 @@ trained run (S0 to C3) are reproduced exactly:
   re-normalised f2 at every pyramid level (v0.9).
 * ``joint_encoder`` encodes both frames in one call, so BatchNorm normalises
   them with the same statistics in training. Eval outputs do not change.
-* ``init_mode="global16"`` starts the loop from a global match at 1/16 scale
+* ``init_mode="global16"`` (or ``"global8"``) starts the loop from a global match at 1/16 (1/8) scale
   instead of zero flow (v0.9).
 * ``fb_occlusion`` runs the loop in both directions and gives the GRU a
   forward-backward consistency map (v0.9).
@@ -42,7 +42,8 @@ from .ops import in_bounds_mask, resize_flow, warp
 
 NORMS = ("batch", "instance", "group", "none")
 CORR_MODES = ("legacy", "full_f1")
-INIT_MODES = ("zero", "global16")
+INIT_MODES = ("zero", "global16", "global8")
+CONF_CHANNELS = 3  # GlobalInit.confidence
 FB_CHANNELS = 3  # occlusion score, leaves the frame, check available
 
 
@@ -360,29 +361,46 @@ class FlowDecoder(nn.Module):
 
 
 class GlobalInit(nn.Module):
-    """A starting flow from matching every 1/16-scale pixel with every other one.
+    """A starting flow from matching every coarse pixel with every other one.
 
-    Two stride-2 blocks take the 1/4-scale features to 1/16. Each frame-1 pixel's
-    cosine similarities with all of frame 2 go through a softmax with a learned
+    Two blocks take the 1/4-scale features to 1/16 (``stride=4``: both stride 2)
+    or 1/8 (``stride=2``: the second keeps the size). Each frame-1 pixel's cosine
+    similarities with all of frame 2 go through a softmax with a learned
     temperature, and the expected position (soft-argmax) gives its displacement.
     The transposed similarities give the backward flow at no extra cost.
+
+    ``window`` > 0 takes the expectation only within ``2*window+1`` cells of the
+    best match, so a second, distant match is not averaged in. ``confidence``
+    also returns how sure each match is (see ``confidence``).
     """
 
     def __init__(self, in_ch: int, ch: int = 128, norm: str = "batch",
-                 temperature: float = 0.1):
+                 temperature: float = 0.1, stride: int = 4, window: int = 0):
         super().__init__()
+        if stride not in (2, 4):
+            raise ValueError(f"stride must be 2 or 4, got {stride}")
         self.net = nn.Sequential(
             nn.Conv2d(in_ch, ch, 3, stride=2, padding=1, bias=_bias(norm)),
             _norm_layer(norm, ch), nn.ReLU(inplace=True),
-            nn.Conv2d(ch, ch, 3, stride=2, padding=1, bias=_bias(norm)),
+            nn.Conv2d(ch, ch, 3, stride=stride // 2, padding=1, bias=_bias(norm)),
             _norm_layer(norm, ch), nn.ReLU(inplace=True),
             nn.Conv2d(ch, ch, 1),
         )
         self.log_temperature = nn.Parameter(torch.tensor(math.log(temperature)))
+        self.stride, self.window = stride, window
+        if stride == 2:
+            # The same weights fit both strides, so a 1/8 checkpoint would load into
+            # a 1/16 model without an error. This buffer makes strict loading refuse.
+            self.register_buffer("fine_marker", torch.ones(()))
 
     @staticmethod
-    def match(g1: torch.Tensor, g2: torch.Tensor, temperature, backward: bool = False):
-        """Soft-argmax flows ``(fw, bw | None)`` from unit features ``[B, C, h, w]``."""
+    def match(g1: torch.Tensor, g2: torch.Tensor, temperature, backward: bool = False,
+              window: int = 0, confidence: bool = False):
+        """Soft-argmax flows from unit features ``[B, C, h, w]``.
+
+        Returns ``(fw, bw | None, conf_fw | None, conf_bw | None)``; flows are in
+        units of the feature grid, confidences ``[B, CONF_CHANNELS, h, w]``.
+        """
         b, _, h, w = g1.shape
         with torch.autocast(device_type=g1.device.type, enabled=False):
             a, c = g1.float().flatten(2), g2.float().flatten(2)
@@ -392,17 +410,41 @@ class GlobalInit(nn.Module):
                                     indexing="ij")
             coords = torch.stack([xs, ys], -1).reshape(1, h * w, 2)
 
-            def flow(prob):
-                return (prob @ coords - coords).transpose(1, 2).reshape(b, 2, h, w)
+            def near_best(lg, k):
+                """``[B, hw1, hw2]`` True within ``k`` cells of each row's best match."""
+                best = coords[0][lg.argmax(-1)]                       # [B, hw1, 2]
+                return ((coords[0, None, None, :, 0] - best[..., 0:1]).abs() <= k) & \
+                       ((coords[0, None, None, :, 1] - best[..., 1:2]).abs() <= k)
 
-            fw = flow(logits.softmax(-1))
-            bw = flow(logits.transpose(1, 2).softmax(-1)) if backward else None
-        return fw, bw
+            def one_way(lg):
+                prob = lg.softmax(-1)
+                if window > 0:
+                    windowed = lg.masked_fill(~near_best(lg, window), float("-inf"))
+                    flow_prob = windowed.softmax(-1)
+                else:
+                    flow_prob = prob
+                flow = (flow_prob @ coords - coords).transpose(1, 2).reshape(b, 2, h, w)
+                conf = None
+                if confidence:
+                    with torch.no_grad():
+                        peak = prob.amax(-1)
+                        mass = (prob * near_best(lg, 2)).sum(-1)
+                        entropy = -(prob * prob.clamp_min(1e-12).log()).sum(-1)
+                        sharp = 1 - entropy / math.log(h * w) if h * w > 1 else torch.ones_like(peak)
+                        conf = torch.stack([peak, mass, sharp], 1).reshape(b, CONF_CHANNELS, h, w)
+                return flow, conf
 
-    def forward(self, f1: torch.Tensor, f2: torch.Tensor, backward: bool = False):
+            fw, conf_fw = one_way(logits)
+            bw = conf_bw = None
+            if backward:
+                bw, conf_bw = one_way(logits.transpose(1, 2))
+        return fw, bw, conf_fw, conf_bw
+
+    def forward(self, f1: torch.Tensor, f2: torch.Tensor, backward: bool = False,
+                confidence: bool = False):
         g1, g2 = F.normalize(self.net(torch.cat([f1, f2])), p=2, dim=1).chunk(2)
         temperature = self.log_temperature.float().exp().clamp(min=0.01)
-        return self.match(g1, g2, temperature, backward)
+        return self.match(g1, g2, temperature, backward, self.window, confidence)
 
 
 def fb_consistency(flow_fw: torch.Tensor, flow_bw: torch.Tensor) -> torch.Tensor:
@@ -431,7 +473,7 @@ class FlowOutput:
         coarse_flows: the per-iteration accumulated flow at ``H/4``, one entry
             per GRU iteration. Empty unless ``return_coarse=True``. The baseline
             discards these; the sequence loss (E2) supervises them.
-        init_flow: the global match at 1/16 scale (``init_mode="global16"``),
+        init_flow: the global match at 1/16 or 1/8 scale (``init_mode``),
             which its own loss supervises; otherwise ``None``.
         states: ``(hidden, running flow)`` after each iteration, and
         skips: img1's ``(s2, s1)``, both only with ``return_states=True``, so any
@@ -480,7 +522,11 @@ class OpticalFlowNet(nn.Module):
         loop_norm, decoder_norm: normalisation of the in-loop cost-volume
             encoder and of the decoder; ``None`` means ``norm``.
         joint_encoder: encode both frames in one call. Changes training only.
-        init_mode: ``zero`` or ``global16`` (see ``GlobalInit``).
+        init_mode: ``zero``, ``global16`` or ``global8`` (see ``GlobalInit``).
+        init_window: with a global start, take the soft-argmax only within this
+            many cells of the best match; 0 uses the whole frame.
+        init_confidence: give the GRU, at every step, how sure the global match
+            was (``GlobalInit.match``), so it can learn where to distrust it.
         fb_occlusion: also estimate the backward flow, in lockstep, and give the
             GRU the forward-backward check. The backward pass never carries
             gradients.
@@ -502,6 +548,8 @@ class OpticalFlowNet(nn.Module):
         decoder_norm: str | None = None,
         joint_encoder: bool = False,
         init_mode: str = "zero",
+        init_window: int = 0,
+        init_confidence: bool = False,
         fb_occlusion: bool = False,
         fb_dropout: float = 0.0,
     ):
@@ -510,6 +558,8 @@ class OpticalFlowNet(nn.Module):
             raise ValueError(f"base_ch must be even, got {base_ch}")
         if init_mode not in INIT_MODES:
             raise ValueError(f"unknown init_mode {init_mode!r}; expected one of {INIT_MODES}")
+        if (init_window or init_confidence) and init_mode == "zero":
+            raise ValueError("init_window and init_confidence need a global init_mode")
         loop_norm = loop_norm or norm
         decoder_norm = decoder_norm or norm
 
@@ -528,17 +578,24 @@ class OpticalFlowNet(nn.Module):
             self.occ_enc = nn.Sequential(
                 nn.Conv2d(FB_CHANNELS, base_ch // 4, 3, padding=1), nn.ReLU(inplace=True))
             gru_in += base_ch // 4
+        if init_confidence:
+            self.conf_enc = nn.Sequential(
+                nn.Conv2d(CONF_CHANNELS, base_ch // 4, 3, padding=1), nn.ReLU(inplace=True))
+            gru_in += base_ch // 4
         self.gru = ConvGRUCell(input_ch=gru_in, hidden_ch=base_ch)
         self.decoder = FlowDecoder(
             base_ch, base_ch, base_ch, decoder_widths, decoder_norm
         )
         self.flow_head_coarse = nn.Conv2d(base_ch, 2, 1)
-        if init_mode == "global16":
-            self.global_init = GlobalInit(base_ch * 2, 128, norm)
+        if init_mode != "zero":
+            self.global_init = GlobalInit(base_ch * 2, 128, norm,
+                                          stride=4 if init_mode == "global16" else 2,
+                                          window=init_window)
         self.n_iters = n_iters
         self.residual_flow = residual_flow
         self.joint_encoder = joint_encoder
         self.init_mode = init_mode
+        self.init_confidence = init_confidence
         self.fb_occlusion = fb_occlusion
         self.fb_dropout = fb_dropout
         if residual_flow:
@@ -568,7 +625,7 @@ class OpticalFlowNet(nn.Module):
         f2, _, _ = self.encoder(img2)
         return f1, f2, s2, s1
 
-    def _step(self, ref, other, flow, h, check):
+    def _step(self, ref, other, flow, h, check, conf=None):
         """One refinement step from ``ref``'s point of view."""
         if self.residual_flow:
             flow = flow.detach()  # each step learns its own update
@@ -577,6 +634,8 @@ class OpticalFlowNet(nn.Module):
         inputs = [ref, cv_f, self.flow_enc(flow)]
         if check is not None:
             inputs.append(self.occ_enc(check.to(cv_f.dtype)))
+        if conf is not None:
+            inputs.append(self.conf_enc(conf.to(cv_f.dtype)))
         h = self.gru(torch.cat(inputs, dim=1), h)
         return flow + self.flow_head_coarse(h), h
 
@@ -613,11 +672,17 @@ class OpticalFlowNet(nn.Module):
         b, _, hc, wc = f1.shape
         dtype = torch.float32 if self.residual_flow else f1.dtype
         both = self.fb_occlusion and fb_check
-        init = init_bw = None
-        if self.init_mode == "global16":
-            init, init_bw = self.global_init(f1, f2, backward=both)
+        init = init_bw = conf = conf_bw = None
+        if self.init_mode != "zero":
+            init, init_bw, conf, conf_bw = self.global_init(
+                f1, f2, backward=both, confidence=self.init_confidence)
             flow_coarse = resize_flow(init, hc, wc).to(dtype)
             flow_bw = resize_flow(init_bw, hc, wc).to(dtype) if both else None
+            if conf is not None:
+                conf = F.interpolate(conf, (hc, wc), mode="bilinear", align_corners=False)
+                if conf_bw is not None:
+                    conf_bw = F.interpolate(conf_bw, (hc, wc), mode="bilinear",
+                                            align_corners=False)
         else:
             flow_coarse = f1.new_zeros(b, 2, hc, wc, dtype=dtype)
             flow_bw = f1.new_zeros(b, 2, hc, wc, dtype=dtype) if both else None
@@ -637,8 +702,8 @@ class OpticalFlowNet(nn.Module):
             if both:
                 # The backward pass only feeds the check, so it needs no gradients.
                 with torch.no_grad():
-                    flow_bw, h_bw = self._step(f2, f1, flow_bw, h_bw, check_bw)
-            flow_coarse, h = self._step(f1, f2, flow_coarse, h, check)
+                    flow_bw, h_bw = self._step(f2, f1, flow_bw, h_bw, check_bw, conf_bw)
+            flow_coarse, h = self._step(f1, f2, flow_coarse, h, check, conf)
             if return_coarse:
                 coarse.append(flow_coarse)
             if return_states:
