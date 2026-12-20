@@ -150,7 +150,8 @@ def tune(cfg, path: str, max_batch: int = 64,
     # older runs still match.
     defaults = Config()
     for name in ("corr_mode", "norm", "loop_norm", "decoder_norm", "init_mode",
-                 "init_window", "init_confidence", "fb_occlusion", "joint_encoder", "max_disp"):
+                 "init_window", "init_confidence", "init_margin", "fb_occlusion",
+                 "joint_encoder", "max_disp"):
         if getattr(cfg, name) != getattr(defaults, name):
             key.update({name: getattr(cfg, name), "corr_levels": cfg.corr_levels,
                         "n_iters": cfg.n_iters, "batches": list(batches)})

@@ -101,8 +101,10 @@ def test_the_coarse_start_variants_train_save_and_reload(data, tmp_path):  # noq
     fields = {k: v for k, v in PRESETS["r2_range"].items() if k != "name"}
     cfg = _config(data, tmp_path, **{**fields, "crop_size": (48, 64), "base_ch": 8,
                                      "max_disp": 2, "epochs": 1, "init_mode": "global8",
-                                     "init_window": 2, "init_confidence": True})
+                                     "init_window": 2, "init_confidence": True,
+                                     "init_margin": 0.0})
     assert np.isfinite(train.run(cfg)["best_val_epe"])
     model, arch, _ = load_for_eval(str(tmp_path / "r" / "final.pt"), "cpu")
     assert (arch["init_mode"], arch["init_window"], arch["init_confidence"]) == ("global8", 2, True)
     assert model.global_init.window == 2 and hasattr(model, "conf_enc")
+    assert arch["init_margin"] == model.init_margin == 0.0

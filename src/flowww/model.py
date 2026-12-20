@@ -447,6 +447,28 @@ class GlobalInit(nn.Module):
         return self.match(g1, g2, temperature, backward, self.window, confidence)
 
 
+def start_fits(f1: torch.Tensor, f2: torch.Tensor, flow: torch.Tensor,
+               margin: float, patch: int = 9, reach: int = 2) -> torch.Tensor:
+    """Where the starting ``flow`` matches better than zero motion: ``[B, 1, H, W]``.
+
+    A guess's score is the cosine similarity of the two frames' features, averaged
+    over ``patch x patch`` pixels around each pixel and then the best within
+    ``reach`` cells of where the guess lands, since a coarse start is rarely exact.
+    The start must beat zero motion by ``margin``. Uses no weights or gradients.
+    """
+    with torch.no_grad(), torch.autocast(device_type=f1.device.type, enabled=False):
+        f1, f2 = F.normalize(f1.float(), p=2, dim=1), f2.float()
+        near = CostVolume(max_disp=reach)
+
+        def fit(moved):
+            corr = near._single(f1, F.normalize(moved, p=2, dim=1))
+            corr = F.avg_pool2d(corr, patch, stride=1, padding=patch // 2,
+                                count_include_pad=False)
+            return corr.amax(1, keepdim=True)
+
+        return fit(warp(f2, flow.detach().float())) > fit(f2) + margin
+
+
 def fb_consistency(flow_fw: torch.Tensor, flow_bw: torch.Tensor) -> torch.Tensor:
     """The forward-backward check, as GRU input channels ``[B, 3, H, W]``.
 
@@ -474,7 +496,8 @@ class FlowOutput:
             per GRU iteration. Empty unless ``return_coarse=True``. The baseline
             discards these; the sequence loss (E2) supervises them.
         init_flow: the global match at 1/16 or 1/8 scale (``init_mode``),
-            which its own loss supervises; otherwise ``None``.
+            which its own loss supervises, before ``init_margin`` drops any
+            of it; otherwise ``None``.
         states: ``(hidden, running flow)`` after each iteration, and
         skips: img1's ``(s2, s1)``, both only with ``return_states=True``, so any
             iteration count can be decoded from one pass.
@@ -527,6 +550,9 @@ class OpticalFlowNet(nn.Module):
             many cells of the best match; 0 uses the whole frame.
         init_confidence: give the GRU, at every step, how sure the global match
             was (``GlobalInit.match``), so it can learn where to distrust it.
+        init_margin: with a global start, use it only at pixels where it matches
+            better than zero motion by this much (``start_fits``) and start the
+            others from zero; ``None`` always uses it. Adds no weights.
         fb_occlusion: also estimate the backward flow, in lockstep, and give the
             GRU the forward-backward check. The backward pass never carries
             gradients.
@@ -550,6 +576,7 @@ class OpticalFlowNet(nn.Module):
         init_mode: str = "zero",
         init_window: int = 0,
         init_confidence: bool = False,
+        init_margin: float | None = None,
         fb_occlusion: bool = False,
         fb_dropout: float = 0.0,
     ):
@@ -558,8 +585,9 @@ class OpticalFlowNet(nn.Module):
             raise ValueError(f"base_ch must be even, got {base_ch}")
         if init_mode not in INIT_MODES:
             raise ValueError(f"unknown init_mode {init_mode!r}; expected one of {INIT_MODES}")
-        if (init_window or init_confidence) and init_mode == "zero":
-            raise ValueError("init_window and init_confidence need a global init_mode")
+        if init_mode == "zero" and (init_window or init_confidence or init_margin is not None):
+            raise ValueError("init_window, init_confidence and init_margin need a global "
+                             "init_mode")
         loop_norm = loop_norm or norm
         decoder_norm = decoder_norm or norm
 
@@ -596,6 +624,7 @@ class OpticalFlowNet(nn.Module):
         self.joint_encoder = joint_encoder
         self.init_mode = init_mode
         self.init_confidence = init_confidence
+        self.init_margin = init_margin
         self.fb_occlusion = fb_occlusion
         self.fb_dropout = fb_dropout
         if residual_flow:
@@ -678,6 +707,10 @@ class OpticalFlowNet(nn.Module):
                 f1, f2, backward=both, confidence=self.init_confidence)
             flow_coarse = resize_flow(init, hc, wc).to(dtype)
             flow_bw = resize_flow(init_bw, hc, wc).to(dtype) if both else None
+            if self.init_margin is not None:
+                flow_coarse = flow_coarse * start_fits(f1, f2, flow_coarse, self.init_margin)
+                if both:
+                    flow_bw = flow_bw * start_fits(f2, f1, flow_bw, self.init_margin)
             if conf is not None:
                 conf = F.interpolate(conf, (hc, wc), mode="bilinear", align_corners=False)
                 if conf_bw is not None:

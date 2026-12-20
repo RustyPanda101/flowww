@@ -56,6 +56,7 @@ class Config:
     init_mode: str = "zero"            # v0.9: "global16"/"global8" start from a global match
     init_window: int = 0               # v0.9: soft-argmax within this many cells of the best
     init_confidence: bool = False      # v0.9: the GRU sees how sure the global match was
+    init_margin: float | None = None   # v0.9: use the match only where it beats zero motion
     fb_occlusion: bool = False         # v0.9: forward-backward check fed to the GRU
 
     # --- training-only model behaviour (no effect on weights or inference) ----
@@ -127,6 +128,7 @@ class Config:
             "init_mode": self.init_mode,
             "init_window": self.init_window,
             "init_confidence": self.init_confidence,
+            "init_margin": self.init_margin,
             "fb_occlusion": self.fb_occlusion,
         }
 

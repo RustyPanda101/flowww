@@ -4,7 +4,7 @@ import torch
 import torch.nn.functional as F
 
 from flowww.losses import init_loss, multiscale_loss
-from flowww.model import GlobalInit, OpticalFlowNet
+from flowww.model import GlobalInit, OpticalFlowNet, start_fits
 from flowww.ops import resize_flow
 
 
@@ -152,8 +152,57 @@ def test_the_gru_sees_the_confidence_and_learns_from_it():
     assert m.gru.update.in_channels - model().gru.update.in_channels == 4
 
 
-def test_window_and_confidence_need_a_global_start():
+def test_window_confidence_and_margin_need_a_global_start():
     import pytest
-    for kw in ({"init_window": 2}, {"init_confidence": True}):
+    for kw in ({"init_window": 2}, {"init_confidence": True}, {"init_margin": 0.0}):
         with pytest.raises(ValueError, match="global"):
             OpticalFlowNet(base_ch=16, max_disp=2, **kw)
+
+
+def moved_frames(h=48, w=64, c=32, shift=12):
+    """Unit features; the right half of frame 2 is frame 1's moved by ``shift`` cells."""
+    f1 = F.normalize(torch.randn(1, c, h, w), dim=1)
+    f2 = f1.clone()
+    half = w // 2
+    f2[..., half:] = F.normalize(torch.randn(1, c, h, w - half), dim=1)
+    f2[..., half + shift:] = f1[..., half:w - shift]
+    return f1, f2, half
+
+
+def test_the_start_is_kept_only_where_it_matches_better_than_zero():
+    f1, f2, half = moved_frames()
+    flow = torch.zeros(1, 2, 48, 64)
+    flow[:, 0] = 12                       # right for the moving half only
+    keep = start_fits(f1, f2, flow, margin=0.1)[0, 0]
+    assert keep.dtype == torch.bool
+    assert not keep[:, :half - 5].any()               # still: zero motion fits
+    assert keep[5:-5, half + 5:64 - 12 - 5].all()     # moving and still in frame
+    # A start one cell off is still recognised.
+    flow[:, 0] = 13
+    assert start_fits(f1, f2, flow, margin=0.1)[0, 0][5:-5, half + 5:64 - 12 - 6].all()
+
+
+def test_a_start_equal_to_zero_never_beats_it():
+    f1, f2, _ = moved_frames()
+    assert not start_fits(f1, f2, torch.zeros(1, 2, 48, 64), margin=1e-4).any()  # above rounding
+
+
+def test_the_margin_changes_the_start_but_not_the_weights():
+    torch.manual_seed(0)
+    plain, choosy = model().eval(), model(init_margin=10.0).eval()   # nothing can win by 10
+    choosy.load_state_dict(plain.state_dict())
+    x, y = torch.rand(1, 3, 64, 96), torch.rand(1, 3, 64, 96)
+    with torch.no_grad():
+        a, b = plain(x, y, n_iters=2), choosy(x, y, n_iters=2)
+        assert torch.equal(a.init_flow, b.init_flow)     # the match itself, for its loss
+        assert not torch.equal(a.flows[-1], b.flows[-1])
+        plain.global_init.forward = lambda f1, *_, **__: (torch.zeros_like(a.init_flow),) + (None,) * 3
+        assert torch.equal(plain(x, y, n_iters=2).flows[-1], b.flows[-1])   # all from zero
+
+
+def test_the_margin_works_with_the_backward_check_and_in_training():
+    m = model(init_margin=0.0, fb_occlusion=True).train()
+    x, y, gt = torch.rand(2, 3, 64, 96), torch.rand(2, 3, 64, 96), torch.randn(2, 2, 64, 96)
+    out = m(x, y, n_iters=2)
+    (multiscale_loss(out.flows, gt, x, y)[0] + init_loss(out.init_flow, gt)).backward()
+    assert m.global_init.net[0].weight.grad.abs().sum() > 0
