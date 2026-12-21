@@ -1,8 +1,8 @@
 ```text
 # You are on the active-development branch: work in progress towards Flowww v0.9.
-# No full model has been trained on this branch yet, only small test models on a
-# laptop. Every result further down this page is still the released C2 model
-# (v0.8.0, on the main branch).
+# No model has been trained on the full dataset yet, only test models on a laptop,
+# on synthetic pairs and on part of FlyingChairs. Every result further down this
+# page is still the released C2 model (v0.8.0, on the main branch).
 #
 # Why this branch exists: on Sintel, most of C2's error comes from fast motion
 # (pixels moving more than 40 px cause about 74% of it) and from pixels that are
@@ -25,6 +25,11 @@
 # match at 1/8 scale instead of 1/16 (a four times finer grid), average only near
 # the best match instead of over the whole frame, and tell the refinement loop how
 # confident the match was so it can learn where to ignore it.
+#
+# Per-pixel choice of start (init_margin): the coarse start is used only where it
+# matches the second frame at least as well as zero motion; elsewhere the loop
+# starts from zero. Without it, the coarse start pushed slow-moving pixels in
+# enlarged frames the wrong way.
 #
 # Zoom augmentation: training crops can be enlarged up to 2x, so the model sees
 # larger motions than FlyingChairs alone gives it.
@@ -50,16 +55,23 @@
 # Status, from small test models on synthetic pairs (one to three seeds each):
 # - The new pyramid and normalisation scored better than C2's design in every
 #   pixel group, though by less than our own bar for calling it proven.
-# - Motion up to 64 px is learned with or without the coarse start, even when fast
-#   motion is rare in training, as it is in FlyingChairs.
-# - Beyond 64 px the coarse start is needed, and it usually finds the right place
-#   for pixels that are still visible. But a refinement loop that rarely saw such
-#   motion in training then makes that good start worse.
+# - Beyond 64 px the coarse start is needed, but a refinement loop that rarely saw
+#   such motion in training makes a good start worse.
 # - Much of the remaining error beyond 64 px is on pixels hidden in frame 2.
-# - None of the three coarse-match variants is adopted: averaging only near the
-#   best match was clearly worse, and the other two gained too little to be sure.
-# Next: C2's design, p1_pyramid_norm and r2_range on part of FlyingChairs, then
-# the occlusion check, then the server runs.
+# - None of the three coarse-match variants is adopted.
+#
+# Status, from part of FlyingChairs (8,000 training pairs, 10 epochs, one seed each),
+# scored on all 640 validation pairs at normal size and enlarged 2x:
+# - Best so far: r2_range with the per-pixel choice. Against C2's design trained the
+#   same way it has 13% less error at normal size and 10% less on enlarged pairs.
+# - The coarse start and zoom augmentation both help with fast motion. Zoom alone
+#   gets part of the way, so both stay.
+# - Without the per-pixel choice, the coarse start badly hurt slow motion on
+#   enlarged pairs. With it that cost is much smaller, but slow motion there is
+#   still worse than with C2's design.
+# - p1_pyramid_norm alone was about 4% behind C2's design; that may be noise.
+# Next: a second seed to confirm the per-pixel choice, then the occlusion check,
+# then the first server run.
 ```
 
 # Flowww
